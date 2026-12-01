@@ -1,10 +1,6 @@
 name: Build BECHIR STORE Android APK
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/store-android.yml'
-      - 'android-launcher.svg'
 permissions:
   contents: write
 jobs:
@@ -97,10 +93,8 @@ jobs:
             }
           }
           EOF
-      - name: Render identical purple B launcher icon
-        run: |
-          python3 -m pip install --user cairosvg
-          python3 -c "import cairosvg; cairosvg.svg2png(url='android-launcher.svg',write_to='android/app/src/main/res/drawable-nodpi/store_launcher.png',output_width=432,output_height=432)"
+      - name: Copy approved PNG launcher icon
+        run: cp icons/bechir_store_logo.png android/app/src/main/res/drawable-nodpi/store_launcher.png
       - name: Build installable APK
         run: gradle -p android assembleDebug --no-daemon
       - name: Publish APK to downloads

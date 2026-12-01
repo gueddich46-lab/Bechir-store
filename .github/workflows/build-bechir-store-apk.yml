@@ -26,17 +26,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Restore original v1.0 launcher icon
-        run: |
-          python3 -m pip install --user cairosvg
-          mkdir -p store-android/app/src/main/res/drawable-nodpi
-          rm -f store-android/app/src/main/res/drawable/store_launcher.xml
-          python3 -c "import cairosvg; cairosvg.svg2png(url='android-launcher.svg',write_to='store-android/app/src/main/res/drawable-nodpi/store_launcher.png',output_width=432,output_height=432)"
+      - name: Verify approved PNG launcher icon
+        run: cmp icons/bechir_store_logo.png store-android/app/src/main/res/drawable-nodpi/store_launcher.png
       - name: Build APK
         working-directory: store-android
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: BECHIR-STORE-fixed-APK
+          name: BECHIR-STORE-1.4.0-APK
           path: store-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
