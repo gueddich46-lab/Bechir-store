@@ -1,0 +1,10 @@
+/* Only the artwork area changes, never the store layout or download links. */
+.store-avatar[hidden]{display:none!important}
+.store-avatar{width:min(88%,192px);aspect-ratio:360/440;border:0;background:transparent;padding:0;margin:0;position:relative;z-index:2;display:block;touch-action:manipulation;cursor:pointer}
+.store-avatar:focus-visible{outline:2px solid white;outline-offset:3px;border-radius:16px}
+.store-avatar-frame{position:absolute;inset:0;background:url('../icons/bechir-store-avatar.webp') no-repeat 0 0;background-size:300% 300%;pointer-events:none;filter:drop-shadow(0 3px 4px #21003250)}
+.store-avatar-shadow{position:absolute;bottom:2%;left:30%;width:40%;height:4%;border-radius:50%;background:#21003260;filter:blur(3px);transition:transform 100ms,opacity 100ms}
+.hero-art.avatar-ready>.hero-brand-logo{display:none}
+.hero-art.avatar-ready .float-icon,.hero-art.avatar-ready .orbit{visibility:hidden}
+@media(max-width:760px){.store-avatar{width:min(98%,150px)}}
+@media(prefers-reduced-motion:reduce){.store-avatar-shadow{transition:none}}

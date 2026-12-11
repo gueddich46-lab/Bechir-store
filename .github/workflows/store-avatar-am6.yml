@@ -1,0 +1,36 @@
+name: Generate store welcome using approved AM6
+on:
+  push:
+    branches: [store-avatar-am6-review]
+    paths: ['.github/workflows/store-avatar-am6.yml']
+permissions:
+  contents: write
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install exact pinned AM6 CPU dependencies
+        run: python -m pip install 'numpy<2' onnxruntime==1.22.0 huggingface_hub==0.34.4 tqdm
+      - name: Synthesize one welcome phrase and encode small MP3
+        run: |
+          python avatar/generate-welcome.py
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/store-welcome.wav -codec:a libmp3lame -b:a 64k audio/store-welcome.mp3
+          test -s audio/store-welcome.mp3
+          ffprobe -v error -show_entries format=duration,size -of json audio/store-welcome.mp3
+          cat audio/AM6-UPSTREAM-LICENSE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BECHIR-STORE-AM6-WELCOME
+          path: audio/
+      - name: Save audio only in the review branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add audio/store-welcome.mp3 audio/AM6-*-LICENSE.txt
+          git commit -m 'Add fixed AM6 welcome clip; no voice model bundled'
+          git push origin HEAD:store-avatar-am6-review
