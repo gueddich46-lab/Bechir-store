@@ -13,14 +13,19 @@ for(const viewport of [{width:360,height:800},{width:800,height:1100}]){
  const avatar=page.locator('#storeAvatar');
  await avatar.waitFor({state:'visible'});
  assert.equal(await page.locator('.app').count(),14);
+ assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'dark');
+ const localIcons=await page.locator('.app-icon').evaluateAll(imgs=>imgs.filter(i=>i.getAttribute('src').endsWith('.original.png')).map(i=>i.getAttribute('src')));
+ assert.equal(localIcons.length,11);
+ for(const path of localIcons){assert.ok((await page.request.get('http://127.0.0.1:8080/'+path)).ok(),path)}
+ const sound=await page.request.get('http://127.0.0.1:8080/audio/store-welcome.wav');assert.ok(sound.ok());assert.equal((await sound.body()).length,107052);
  assert.equal(await page.locator('.hero-brand-logo').isVisible(),false);
  const frame=avatar.locator('.store-avatar-frame');
- await page.waitForTimeout(1300);
+ await page.waitForTimeout(1900);
  await avatar.click();
  await page.waitForTimeout(350);
  assert.notEqual(await frame.evaluate(el=>el.style.backgroundPosition),'0% 0%');
- await page.waitForTimeout(1100);
- await avatar.click();await page.waitForTimeout(1300);
+ await page.waitForTimeout(1700);
+ await avatar.click();await page.waitForTimeout(1900);
  assert.equal(await page.evaluate(()=>window.greetings),1);
  assert.equal(await frame.evaluate(el=>el.style.backgroundPosition),'0% 0%');
  assert.deepEqual(errors,[]);

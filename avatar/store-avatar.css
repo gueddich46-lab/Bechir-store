@@ -11,3 +11,36 @@
 
 /* Mobile hero originally disables pointer events: restore interaction only to the avatar. */
 .hero-art.avatar-ready .store-avatar{pointer-events:auto}
+
+/* Deliberate native dark theme, not an automatic image inversion. */
+:root{color-scheme:dark;--ink:#f4effb;--sub:#b6aabc;--line:#322a3c;--soft:#241d2e;--green:#c190f5}
+html,body{background:#151119;color:#f4effb}
+.head,.bottomnav{background:#19151f;border-color:#332a3d}
+.header-search{background:#2a2333;border-color:#44334f}
+.header-search input{color:#f4effb}.header-search input::placeholder{color:#b7a9bf}
+.header-search svg,.circle,.section-title .more{color:#ce9afa}
+.circle{background:#241b2e;border-color:#3a2b48}
+.hero-btn{background:#211629;color:#f0ddff}
+.app{background:#1c1723;border-color:#352b40;box-shadow:none}
+.app-cat,.app-desc,.tag,.empty,.feature p,.share-section p{color:#bcb1c6}
+.app-bottom{border-color:#302638}
+.filter{background:#211b29;color:#d3c8db;border-color:#3b3045}
+.filter.active{background:#39234c;color:#e2c5ff;border-color:#7045a1}
+.install{background:#462963;color:#e8cfff}.install.disabled{background:#30283a;color:#b1a5bc}
+.bottomnav button{color:#baafc2}.bottomnav button.active{color:#ce9afa}
+.feature,.share-section{background:#211b2b;border-color:#3a2d46}
+.feature .symbol{background:#3c2852}
+.qr-showcase{color-scheme:light;background:#fff;border-color:#e9d8fb}
+.app-icon,.brand img{filter:none!important;opacity:1!important;mix-blend-mode:normal!important}
+.hero-brand-logo[hidden]{display:none!important}
+.hero-art .float-icon,.hero-art .orbit{visibility:hidden}
+.store-avatar{width:min(100%,235px);aspect-ratio:360/440}
+.store-avatar-frame{transform-origin:50% 96%;transform:translateY(0) scale(1.08);transition:transform 155ms cubic-bezier(.22,.65,.35,1)}
+.store-avatar-shadow{transition:transform 155ms ease,opacity 155ms ease}
+@media(max-width:760px){
+ .hero{min-height:205px}
+ .hero-art{width:42%}
+ .hero-copy{max-width:58%}
+ .store-avatar{width:min(100%,190px)}
+}
+@media(prefers-reduced-motion:reduce){.store-avatar-frame,.store-avatar-shadow{transition:none}}

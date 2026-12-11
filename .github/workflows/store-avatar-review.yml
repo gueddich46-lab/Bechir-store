@@ -4,7 +4,7 @@ on:
     branches: [store-avatar-am6-review]
     paths: ['.github/workflows/store-avatar-review.yml', 'index.html', 'avatar/store-avatar.js', 'avatar/store-avatar.css', 'avatar/smoke.mjs', 'icons/bechir-store-avatar.webp', 'audio/store-welcome.wav']
 permissions:
-  contents: read
+  contents: write
 jobs:
   review:
     runs-on: ubuntu-24.04
@@ -18,6 +18,8 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
           npx playwright install --with-deps chromium
+      - name: Preserve exact original icon colors
+        run: node avatar/rasterize-icons.mjs
       - name: Test avatar and greeting interaction
         run: |
           mkdir -p review
@@ -37,9 +39,24 @@ jobs:
           s=s.replace('<link rel="stylesheet" href="avatar/store-avatar.css">','<style>'+css+'</style>')
           s=s.replace('<script src="avatar/store-avatar.js" defer></script>','<script>'+js+'</script>')
           s=s.replace('<head>','<head><base href="https://gueddich46-lab.github.io/Bechir-store/">',1)
+          import re,json
+          originals={}
+          for p in Path('.').glob('**/*.original.png'):
+              if 'node_modules' not in p.parts:
+                  originals[str(p)]='data:image/png;base64,'+base64.b64encode(p.read_bytes()).decode()
+          s=s.replace('function storeIcon(src){','const preservedIcons='+json.dumps(originals)+';function storeIcon(src){const p=src.replace(/\\.svg$/,\'.original.png\');if(preservedIcons[p])return preservedIcons[p];')
           Path('review/BECHIR-STORE-AVATAR-PREVIEW.html').write_text(s)
           PY
       - uses: actions/upload-artifact@v4
         with:
           name: BECHIR-STORE-AVATAR-PREVIEW
           path: review/
+      - name: Save verified original-color icons to review branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add icons/*.original.png bechir-money/*.original.png
+          if ! git diff --cached --quiet; then
+            git commit -m 'Preserve original SVG icon colors as raster images'
+            git push origin HEAD:store-avatar-am6-review
+          fi
