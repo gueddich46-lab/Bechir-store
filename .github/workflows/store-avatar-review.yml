@@ -2,7 +2,7 @@ name: Test store avatar and build review package
 on:
   push:
     branches: [store-avatar-am6-review]
-    paths: ['.github/workflows/store-avatar-review.yml']
+    paths: ['.github/workflows/store-avatar-review.yml', 'index.html', 'avatar/store-avatar.js', 'avatar/store-avatar.css', 'avatar/smoke.mjs', 'icons/bechir-store-avatar.webp', 'audio/store-welcome.wav']
 permissions:
   contents: read
 jobs:
