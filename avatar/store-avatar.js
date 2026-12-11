@@ -3,7 +3,7 @@ const button=document.getElementById('storeAvatar');if(!button)return;
 const frame=button.querySelector('.store-avatar-frame'),ghost=button.querySelector('.store-avatar-ghost'),shadow=button.querySelector('.store-avatar-shadow'),soundButton=document.getElementById('storeWelcome');
 const art=button.closest('.hero-art'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const sprite=new Image();let busy=false,greeted=false,playing=false,ready=false;
-const welcome=new Audio(new URL('audio/store-welcome.wav',document.baseURI).href);welcome.preload='auto';welcome.setAttribute('playsinline','');
+const welcome=new Audio(new URL('audio/store-welcome.wav?v=20261211-am6-approved',document.baseURI).href);welcome.preload='auto';welcome.setAttribute('playsinline','');
 const durations=[120,145,145,120,135,175,145,205,240];
 let previous=-1,fade=null,ghostFade=null;
 function draw(i){
