@@ -56,3 +56,6 @@ html,body{background:#151119;color:#f4effb}
 .store-welcome:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:760px){.hero{min-height:228px}.store-avatar{width:min(100%,190px)}}
 @media(prefers-reduced-motion:reduce){.store-avatar-frame,.store-avatar-ghost,.store-avatar-shadow{transition:none}}
+
+/* Approved final adjustment: lower the existing avatar, without changing its size, pose or artwork. */
+.store-avatar{transform:translateY(8px)}
