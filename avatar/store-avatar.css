@@ -44,3 +44,15 @@ html,body{background:#151119;color:#f4effb}
  .store-avatar{width:min(100%,190px)}
 }
 @media(prefers-reduced-motion:reduce){.store-avatar-frame,.store-avatar-shadow{transition:none}}
+
+/* V3: retain the approved palette and icon files; polish only the hero artwork. */
+.store-avatar{width:min(100%,260px)}
+.store-avatar-frame,.store-avatar-ghost{position:absolute;inset:0;background:url('../icons/bechir-store-avatar.webp') no-repeat 0 0;background-size:300% 300%;pointer-events:none;transform-origin:50% 96%}
+.store-avatar-frame{transform:translateY(0) scale(1.22);transition:transform 140ms cubic-bezier(.22,.65,.35,1)}
+.store-avatar-ghost{opacity:0;filter:drop-shadow(0 3px 4px #21003250)}
+.store-avatar-shadow{bottom:2%;left:18%;width:64%;height:5%;background:radial-gradient(ellipse,#ebd0ffb0 0%,#b24dfb91 33%,#8628d600 73%);box-shadow:0 0 15px 3px #c16bff55;filter:blur(2px)}
+.store-welcome[hidden]{display:none!important}
+.store-welcome{position:absolute;z-index:4;left:8px;bottom:8px;width:32px;height:32px;border:1px solid #ffffff55;border-radius:50%;background:#27113bbd;color:#f6e8ff;display:grid;place-items:center;pointer-events:auto;padding:0;touch-action:manipulation}
+.store-welcome:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:760px){.hero{min-height:228px}.store-avatar{width:min(100%,190px)}}
+@media(prefers-reduced-motion:reduce){.store-avatar-frame,.store-avatar-ghost,.store-avatar-shadow{transition:none}}
