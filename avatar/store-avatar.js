@@ -3,7 +3,7 @@ const button=document.getElementById('storeAvatar');if(!button)return;
 const frame=button.querySelector('.store-avatar-frame'),shadow=button.querySelector('.store-avatar-shadow');
 const art=button.closest('.hero-art'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const sprite=new Image();let busy=false,greeted=false,playing=false,ready=false;
-const welcome=new Audio(new URL('audio/store-welcome.mp3',document.baseURI).href);welcome.preload='auto';
+const welcome=new Audio(new URL('audio/store-welcome.wav',document.baseURI).href);welcome.preload='auto';
 const durations=[90,100,100,100,110,140,110,120,180];
 function draw(i){frame.style.backgroundPosition=(i%3)*50+'% '+Math.floor(i/3)*50+'%';const high=i===5;shadow.style.transform=high?'scale(.7)':'scale(1)';shadow.style.opacity=high?'.4':'.85'}
 function jump(){if(!ready||busy||reduce.matches||document.hidden)return;busy=true;let i=0;function next(){draw(i);if(i===8){busy=false;return}setTimeout(()=>{i++;next()},durations[i]);}next()}

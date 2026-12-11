@@ -16,12 +16,10 @@ jobs:
           python-version: '3.11'
       - name: Install exact pinned AM6 CPU dependencies
         run: python -m pip install 'numpy<2' onnxruntime==1.22.0 huggingface_hub==0.34.4 tqdm
-      - name: Synthesize one welcome phrase and encode small MP3
+      - name: Synthesize and verify short AM6 WAV
         run: |
           python avatar/generate-welcome.py
-          ffmpeg -hide_banner -loglevel error -y -i /tmp/store-welcome.wav -codec:a libmp3lame -b:a 64k audio/store-welcome.mp3
-          test -s audio/store-welcome.mp3
-          ffprobe -v error -show_entries format=duration,size -of json audio/store-welcome.mp3
+          python -c "import wave,pathlib; p=pathlib.Path('audio/store-welcome.wav'); w=wave.open(str(p)); assert w.getframerate()==24000 and w.getnchannels()==1 and w.getsampwidth()==2 and 0<w.getnframes()<24000*12 and p.stat().st_size<600000; print('PASS WAV:',p.stat().st_size,'bytes',w.getnframes()/24000,'seconds')"
           cat audio/AM6-UPSTREAM-LICENSE.txt
       - uses: actions/upload-artifact@v4
         with:
@@ -31,6 +29,6 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add audio/store-welcome.mp3 audio/AM6-*-LICENSE.txt
+          git add audio/store-welcome.wav audio/AM6-*-LICENSE.txt
           git commit -m 'Add fixed AM6 welcome clip; no voice model bundled'
           git push origin HEAD:store-avatar-am6-review

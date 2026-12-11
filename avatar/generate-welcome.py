@@ -25,6 +25,6 @@ audio,_=sess.run(None,{'tokens':np.array([list(p.ids)],dtype=np.int64),'stress':
 a=np.asarray(audio).reshape(-1)
 assert a.size>2400 and a.size<24000*12 and np.isfinite(a).all() and np.abs(a).max()>0.001
 a=a*min(1,.91/np.abs(a).max())
-with wave.open('/tmp/store-welcome.wav','wb') as f:
+with wave.open(str(out/'store-welcome.wav'),'wb') as f:
  f.setnchannels(1);f.setsampwidth(2);f.setframerate(24000);f.writeframes((np.clip(a,-1,1)*32767).astype('<i2').tobytes())
 print('PASS AM6: duration',a.size/24000,'seconds, voice am6, 24kHz')
