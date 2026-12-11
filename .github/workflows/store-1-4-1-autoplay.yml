@@ -1,0 +1,98 @@
+name: Publish approved AM6 clip and build Store autoplay APK
+on:
+  push:
+    branches: [store-1-4-1-autoplay-review]
+    paths: ['.github/workflows/store-1-4-1-autoplay.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  voice-and-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Retrieve exact user-approved AM6 recording
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/gueddich46-lab/Bechir-store/actions/artifacts/16573744495/zip > /tmp/approved-voice.zip
+          echo '48961a95e358eedde20575ca8db9711bff080bf2a70bbad1b81f3a4142af9fac  /tmp/approved-voice.zip' | sha256sum -c -
+          unzip -p /tmp/approved-voice.zip store-welcome-candidate.wav > /tmp/approved-welcome.wav
+          python3 - <<'PY'
+          import wave, pathlib
+          p=pathlib.Path('/tmp/approved-welcome.wav')
+          with wave.open(str(p)) as f:
+              assert f.getframerate()==24000 and f.getnchannels()==1 and f.getsampwidth()==2
+              assert 0.5 < f.getnframes()/24000 < 12
+              print('PASS approved recording:',f.getnframes()/24000,'seconds',p.stat().st_size,'bytes')
+          PY
+          sha256sum /tmp/approved-welcome.wav
+      - name: Publish only approved audio to main with cache refresh
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = '0556294748eb416effb88a103e0d3c763e4da375'
+          git worktree add --detach /tmp/store-main origin/main
+          cp /tmp/approved-welcome.wav /tmp/store-main/audio/store-welcome.wav
+          cd /tmp/store-main
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('avatar/store-avatar.js')
+          s=p.read_text()
+          old="new URL('audio/store-welcome.wav',document.baseURI).href"
+          assert s.count(old)==1
+          p.write_text(s.replace(old,"new URL('audio/store-welcome.wav?v=20261211-am6-approved',document.baseURI).href"))
+          PY
+          git add audio/store-welcome.wav avatar/store-avatar.js
+          git commit -m 'Publish exact user-approved corrected AM6 recording only'
+          git push origin HEAD:main
+          echo 'PASS corrected voice published to main'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Install Android SDK
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' -type f | head -n 1)"; fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+      - name: Verify launcher, old package and autoplay setting
+        run: |
+          cmp icons/bechir_store_logo.png store-android/app/src/main/res/drawable-nodpi/store_launcher.png
+          grep -F 's.setMediaPlaybackRequiresUserGesture(false)' store-android/app/src/main/java/com/bechir/store/MainActivity.java
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          "$AAPT" dump badging app-debug.apk | grep '^package:'
+      - name: Build and verify candidate APK
+        run: |
+          gradle -p store-android --no-daemon assembleDebug
+          mkdir -p apk-review
+          cp store-android/app/build/outputs/apk/debug/app-debug.apk apk-review/BECHIR-STORE-1.4.1.apk
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          SIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          oldpkg=$("$AAPT" dump badging app-debug.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          newpkg=$("$AAPT" dump badging apk-review/BECHIR-STORE-1.4.1.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          "$AAPT" dump badging apk-review/BECHIR-STORE-1.4.1.apk | grep '^package:'
+          "$SIGNER" verify --print-certs app-debug.apk > /tmp/old-sign.txt
+          "$SIGNER" verify --verbose --print-certs apk-review/BECHIR-STORE-1.4.1.apk | tee /tmp/new-sign.txt
+          oldcert=$(grep 'certificate SHA-256 digest:' /tmp/old-sign.txt)
+          newcert=$(grep 'certificate SHA-256 digest:' /tmp/new-sign.txt)
+          if [ "$oldpkg" = "$newpkg" ] && [ "$oldcert" = "$newcert" ]; then
+            echo 'UPDATE_COMPATIBLE=true' | tee apk-review/UPDATE-COMPATIBILITY.txt
+          else
+            echo 'UPDATE_COMPATIBLE=false: package or debug signer differs; keep installed app until tested' | tee apk-review/UPDATE-COMPATIBILITY.txt
+          fi
+          (cd apk-review && sha256sum BECHIR-STORE-1.4.1.apk > SHA256.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BECHIR-STORE-1.4.1-AUTOPLAY-REVIEW
+          path: apk-review/
