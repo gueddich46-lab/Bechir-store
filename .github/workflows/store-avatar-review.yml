@@ -1,0 +1,45 @@
+name: Test store avatar and build review package
+on:
+  push:
+    branches: [store-avatar-am6-review]
+    paths: ['.github/workflows/store-avatar-review.yml']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test tools
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Test avatar and greeting interaction
+        run: |
+          mkdir -p review
+          python3 -m http.server 8080 > /tmp/store-server.log 2>&1 &
+          node avatar/smoke.mjs
+      - name: Package local review page
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64
+          s=Path('index.html').read_text()
+          css=Path('avatar/store-avatar.css').read_text()
+          sprite=base64.b64encode(Path('icons/bechir-store-avatar.webp').read_bytes()).decode()
+          sound=base64.b64encode(Path('audio/store-welcome.wav').read_bytes()).decode()
+          css=css.replace('../icons/bechir-store-avatar.webp','data:image/webp;base64,'+sprite)
+          js=Path('avatar/store-avatar.js').read_text().replace("new URL('icons/bechir-store-avatar.webp',document.baseURI).href","'data:image/webp;base64,"+sprite+"'").replace("new URL('audio/store-welcome.wav',document.baseURI).href","'data:audio/wav;base64,"+sound+"'")
+          s=s.replace('<link rel="stylesheet" href="avatar/store-avatar.css">','<style>'+css+'</style>')
+          s=s.replace('<script src="avatar/store-avatar.js" defer></script>','<script>'+js+'</script>')
+          s=s.replace('<head>','<head><base href="https://gueddich46-lab.github.io/Bechir-store/">',1)
+          Path('review/BECHIR-STORE-AVATAR-PREVIEW.html').write_text(s)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BECHIR-STORE-AVATAR-PREVIEW
+          path: review/

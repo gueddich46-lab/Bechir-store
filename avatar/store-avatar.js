@@ -6,7 +6,7 @@ const sprite=new Image();let busy=false,greeted=false,playing=false,ready=false;
 const welcome=new Audio(new URL('audio/store-welcome.wav',document.baseURI).href);welcome.preload='auto';
 const durations=[90,100,100,100,110,140,110,120,180];
 function draw(i){frame.style.backgroundPosition=(i%3)*50+'% '+Math.floor(i/3)*50+'%';const high=i===5;shadow.style.transform=high?'scale(.7)':'scale(1)';shadow.style.opacity=high?'.4':'.85'}
-function jump(){if(!ready||busy||reduce.matches||document.hidden)return;busy=true;let i=0;function next(){draw(i);if(i===8){busy=false;return}setTimeout(()=>{i++;next()},durations[i]);}next()}
+function jump(){if(!ready||busy||reduce.matches||document.hidden)return;busy=true;let i=0;function next(){draw(i);if(i===8){setTimeout(()=>{draw(0);busy=false},durations[8]);return}setTimeout(()=>{i++;next()},durations[i]);}next()}
 function greet(){if(!ready||greeted||playing||document.hidden)return;playing=true;welcome.volume=.8;try{const promise=welcome.play();if(promise&&typeof promise.then==='function')promise.then(()=>{greeted=true;playing=false;removeFallback()},()=>{playing=false});else{greeted=true;playing=false;removeFallback()}}catch{playing=false}}
 function onGesture(){greet()}
 function removeFallback(){document.removeEventListener('click',onGesture,true);document.removeEventListener('keydown',onGesture,true)}

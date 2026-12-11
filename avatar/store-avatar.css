@@ -8,3 +8,6 @@
 .hero-art.avatar-ready .float-icon,.hero-art.avatar-ready .orbit{visibility:hidden}
 @media(max-width:760px){.store-avatar{width:min(98%,150px)}}
 @media(prefers-reduced-motion:reduce){.store-avatar-shadow{transition:none}}
+
+/* Mobile hero originally disables pointer events: restore interaction only to the avatar. */
+.hero-art.avatar-ready .store-avatar{pointer-events:auto}
