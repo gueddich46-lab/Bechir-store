@@ -59,3 +59,7 @@ html,body{background:#151119;color:#f4effb}
 
 /* Approved final adjustment: lower the existing avatar, without changing its size, pose or artwork. */
 .store-avatar{transform:translateY(8px)}
+
+/* Suppress Android WebView's blue touch highlight on the avatar only. Keep keyboard focus visible. */
+.store-avatar{-webkit-tap-highlight-color:transparent}
+.store-avatar:focus:not(:focus-visible),.store-avatar:active{outline:none;background:transparent}
