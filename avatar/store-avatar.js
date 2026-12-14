@@ -30,5 +30,5 @@ function onGesture(){greet()}
 function removeFallback(){document.removeEventListener('click',onGesture,true);document.removeEventListener('pointerup',onGesture,true);document.removeEventListener('keydown',onGesture,true)}
 sprite.onload=()=>{if(sprite.naturalWidth!==1080||sprite.naturalHeight!==1320){sprite.onerror();return;}ready=true;button.hidden=false;art.classList.add('avatar-ready');draw(0);requestAnimationFrame(()=>{jump();greet()});document.addEventListener('click',onGesture,true);document.addEventListener('pointerup',onGesture,true);document.addEventListener('keydown',onGesture,true)};
 sprite.onerror=()=>{button.hidden=true;art.classList.remove('avatar-ready');art.querySelector('.hero-brand-logo').hidden=false};
-soundButton.addEventListener('click',e=>{e.stopPropagation();greet()});button.addEventListener('click',()=>{jump();greet()});sprite.src=new URL('icons/bechir-store-avatar.webp',document.baseURI).href;
+soundButton.addEventListener('click',e=>{e.stopPropagation();greet()});button.addEventListener('click',()=>{jump();greet()});sprite.src=new URL('icons/bechir-store-avatar(3).webp?v=20261214',document.baseURI).href;
 })();

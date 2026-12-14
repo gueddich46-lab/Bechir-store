@@ -2,7 +2,7 @@
 .store-avatar[hidden]{display:none!important}
 .store-avatar{width:min(88%,192px);aspect-ratio:360/440;border:0;background:transparent;padding:0;margin:0;position:relative;z-index:2;display:block;touch-action:manipulation;cursor:pointer}
 .store-avatar:focus-visible{outline:2px solid white;outline-offset:3px;border-radius:16px}
-.store-avatar-frame{position:absolute;inset:0;background:url('../icons/bechir-store-avatar.webp') no-repeat 0 0;background-size:300% 300%;pointer-events:none;filter:drop-shadow(0 3px 4px #21003250)}
+.store-avatar-frame{position:absolute;inset:0;background:url('../icons/bechir-store-avatar(3).webp?v=20261214') no-repeat 0 0;background-size:300% 300%;pointer-events:none;filter:drop-shadow(0 3px 4px #21003250)}
 .store-avatar-shadow{position:absolute;bottom:2%;left:30%;width:40%;height:4%;border-radius:50%;background:#21003260;filter:blur(3px);transition:transform 100ms,opacity 100ms}
 .hero-art.avatar-ready>.hero-brand-logo{display:none}
 .hero-art.avatar-ready .float-icon,.hero-art.avatar-ready .orbit{visibility:hidden}
@@ -47,7 +47,7 @@ html,body{background:#151119;color:#f4effb}
 
 /* V3: retain the approved palette and icon files; polish only the hero artwork. */
 .store-avatar{width:min(100%,260px)}
-.store-avatar-frame,.store-avatar-ghost{position:absolute;inset:0;background:url('../icons/bechir-store-avatar.webp') no-repeat 0 0;background-size:300% 300%;pointer-events:none;transform-origin:50% 96%}
+.store-avatar-frame,.store-avatar-ghost{position:absolute;inset:0;background:url('../icons/bechir-store-avatar(3).webp?v=20261214') no-repeat 0 0;background-size:300% 300%;pointer-events:none;transform-origin:50% 96%}
 .store-avatar-frame{transform:translateY(0) scale(1.22);transition:transform 140ms cubic-bezier(.22,.65,.35,1)}
 .store-avatar-ghost{opacity:0;filter:drop-shadow(0 3px 4px #21003250)}
 .store-avatar-shadow{bottom:2%;left:18%;width:64%;height:5%;background:radial-gradient(ellipse,#ebd0ffb0 0%,#b24dfb91 33%,#8628d600 73%);box-shadow:0 0 15px 3px #c16bff55;filter:blur(2px)}
@@ -63,3 +63,8 @@ html,body{background:#151119;color:#f4effb}
 /* Suppress Android WebView's blue touch highlight on the avatar only. Keep keyboard focus visible. */
 .store-avatar{-webkit-tap-highlight-color:transparent}
 .store-avatar:focus:not(:focus-visible),.store-avatar:active{outline:none;background:transparent}
+
+/* New welcome avatar, same approved sprite animation. */
+.hero-greeting{animation:storeGreetingIn 700ms ease-out both}
+@keyframes storeGreetingIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.hero-greeting{animation:none}}
