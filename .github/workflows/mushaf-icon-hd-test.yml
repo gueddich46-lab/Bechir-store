@@ -1,0 +1,45 @@
+name: Mushaf Bechir - original HD icon test
+on:
+  push:
+    branches: [mushaf-icon-hd-test]
+    paths:
+      - '.github/workflows/mushaf-icon-hd-test.yml'
+      - 'icons/mushaf-bechir-hd.png'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Install original approved icon without alteration
+        run: |
+          echo '830ad8b7790b7990d6837d5061e24d9df2b8c5c3b78065d3ed95eb4ff4a6e8b4  icons/mushaf-bechir-hd.png' | sha256sum -c -
+          mkdir -p bechir-mushaf-android/app/src/main/res/drawable-nodpi
+          cp icons/mushaf-bechir-hd.png bechir-mushaf-android/app/src/main/res/drawable-nodpi/app_icon.png
+      - name: Bundle and validate all 604 offline Mushaf pages
+        run: python3 bechir-mushaf-android/scripts/prepare_offline.py
+      - name: Build APK
+        working-directory: bechir-mushaf-android
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Verify APK
+        run: |
+          APK=bechir-mushaf-android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -15
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MUSHAF-BECHIR-HD-icon-test
+          path: bechir-mushaf-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
