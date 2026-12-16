@@ -1,10 +1,11 @@
-name: Mushaf Bechir - original HD icon test
+name: Mushaf Bechir - full size gold adaptive icon
 on:
   push:
     branches: [mushaf-icon-hd-test]
     paths:
       - '.github/workflows/mushaf-icon-hd-test.yml'
       - 'icons/mushaf-bechir-hd.png'
+      - 'icons/mushaf-bechir-gold.webp'
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,11 +24,34 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
-      - name: Install original approved icon without alteration
+      - name: Install full size approved gold icon
         run: |
-          echo '830ad8b7790b7990d6837d5061e24d9df2b8c5c3b78065d3ed95eb4ff4a6e8b4  icons/mushaf-bechir-hd.png' | sha256sum -c -
-          mkdir -p bechir-mushaf-android/app/src/main/res/drawable-nodpi
-          cp icons/mushaf-bechir-hd.png bechir-mushaf-android/app/src/main/res/drawable-nodpi/app_icon.png
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root = Path('bechir-mushaf-android/app/src/main')
+          res = root / 'res'
+          source = Image.open('icons/mushaf-bechir-gold.webp').convert('RGB')
+          assert source.size == (1024, 1024)
+          def target(path):
+              p = res / path
+              p.parent.mkdir(parents=True, exist_ok=True)
+              return p
+          source.save(target('drawable-nodpi/app_icon.png'))
+          source.save(target('mipmap-nodpi/mushaf_gold_hd.png'))
+          # Android masks the central 72 of 108 dp. The full original artwork
+          # occupies that central region without a separate white foreground.
+          art = ImageOps.expand(source, border=256, fill='#003824')
+          art.save(target('drawable-nodpi/mushaf_gold_adaptive.png'))
+          target('mipmap-anydpi-v26/mushaf_gold_hd.xml').write_text('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/mushaf_gold_adaptive"/><foreground android:drawable="@android:color/transparent"/></adaptive-icon>')
+          path = root / 'AndroidManifest.xml'
+          original = path.read_text()
+          assert 'android:icon="@drawable/app_icon"' in original
+          path.write_text(original.replace('android:icon="@drawable/app_icon"', 'android:icon="@mipmap/mushaf_gold_hd"').replace('android:roundIcon="@drawable/app_icon"', 'android:roundIcon="@mipmap/mushaf_gold_hd"'))
+          ET.parse(path)
+          PY
       - name: Bundle and validate all 604 offline Mushaf pages
         run: python3 bechir-mushaf-android/scripts/prepare_offline.py
       - name: Build APK
@@ -40,6 +64,6 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -15
       - uses: actions/upload-artifact@v4
         with:
-          name: MUSHAF-BECHIR-HD-icon-test
+          name: MUSHAF-BECHIR-GOLD-icon-test
           path: bechir-mushaf-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
