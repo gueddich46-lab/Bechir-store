@@ -1,0 +1,60 @@
+name: BECHIR STORE Minimal v1 test
+on:
+  workflow_dispatch:
+  push:
+    branches: [store-minimal-v1-test]
+    paths:
+      - 'minimal-test/**'
+      - '.github/workflows/store-minimal-test.yml'
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' -type f | head -n 1)"; fi
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Install isolated minimal interface and icon
+        run: |
+          set -eu
+          root=store-android/app/src/main
+          mkdir -p "$root/assets" "$root/res/mipmap" "$root/res/mipmap-anydpi-v26" "$root/res/drawable" "$root/res/values"
+          cp minimal-test/minimal-store.html "$root/assets/"
+          cp minimal-test/MainActivity.java "$root/java/com/bechir/store/MainActivity.java"
+          cp minimal-test/AndroidManifest.xml "$root/AndroidManifest.xml"
+          cp minimal-test/store_minimal.xml "$root/res/mipmap/store_minimal.xml"
+          cp minimal-test/store_minimal_adaptive.xml "$root/res/mipmap-anydpi-v26/store_minimal.xml"
+          cp minimal-test/store_minimal_foreground.xml "$root/res/drawable/store_minimal_foreground.xml"
+          cp minimal-test/store_minimal_colors.xml "$root/res/values/store_minimal_colors.xml"
+          python3 - <<'PY'
+          import re,pathlib
+          before=pathlib.Path('index.html').read_text()
+          after=pathlib.Path('minimal-test/minimal-store.html').read_text()
+          a=re.search(r'const apps=(\[.*?\]);',before,re.S).group(1)
+          b=re.search(r'const apps=(\[.*?\]);',after,re.S).group(1)
+          assert a==b, 'Catalog changed'
+          print('All original catalog entries preserved')
+          pathlib.Path('/tmp/store-minimal.js').write_text(re.search(r'<script>(.*?)</script>',after,re.S).group(1))
+          PY
+          node --check /tmp/store-minimal.js
+      - name: Build APK
+        working-directory: store-android
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BECHIR-STORE-MINIMAL-V1-TEST
+          path: store-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
