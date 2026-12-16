@@ -1,4 +1,4 @@
-name: BECHIR STORE Minimal v1 test
+name: BECHIR STORE Minimal native downloads test
 on:
   workflow_dispatch:
   push:
@@ -31,22 +31,22 @@ jobs:
         run: |
           set -eu
           root=store-android/app/src/main
-          mkdir -p "$root/assets" "$root/res/mipmap" "$root/res/mipmap-anydpi-v26" "$root/res/drawable" "$root/res/values"
-          cp minimal-test/minimal-store.html "$root/assets/"
+          mkdir -p "$root/assets" "$root/res/mipmap-nodpi" "$root/res/mipmap-anydpi-v26" "$root/res/drawable-nodpi"
+          cp minimal-test/minimal-store.html minimal-test/downloads.json "$root/assets/"
           cp minimal-test/MainActivity.java "$root/java/com/bechir/store/MainActivity.java"
           cp minimal-test/AndroidManifest.xml "$root/AndroidManifest.xml"
-          cp minimal-test/store_minimal.xml "$root/res/mipmap/store_minimal.xml"
-          cp minimal-test/store_minimal_adaptive.xml "$root/res/mipmap-anydpi-v26/store_minimal.xml"
-          cp minimal-test/store_minimal_foreground.xml "$root/res/drawable/store_minimal_foreground.xml"
-          cp minimal-test/store_minimal_colors.xml "$root/res/values/store_minimal_colors.xml"
+          cp minimal-test/store_approved.png "$root/res/mipmap-nodpi/store_approved.png"
+          cp minimal-test/store_approved_foreground.png "$root/res/drawable-nodpi/store_approved_foreground.png"
+          cp minimal-test/store_approved_adaptive.xml "$root/res/mipmap-anydpi-v26/store_approved.xml"
           python3 - <<'PY'
-          import re,pathlib
+          import re,json,pathlib
           before=pathlib.Path('index.html').read_text()
           after=pathlib.Path('minimal-test/minimal-store.html').read_text()
-          a=re.search(r'const apps=(\[.*?\]);',before,re.S).group(1)
-          b=re.search(r'const apps=(\[.*?\]);',after,re.S).group(1)
-          assert a==b, 'Catalog changed'
-          print('All original catalog entries preserved')
+          a=re.findall(r'(?:\bapk|"apk")\s*:\s*"([^"]+)"',before)
+          b=json.loads(pathlib.Path('minimal-test/downloads.json').read_text())
+          assert len(a)==len(b)==15
+          assert [x if x.startswith('https://') else 'https://gueddich46-lab.github.io/Bechir-store/'+x for x in a]==[x['apk'] for x in b]
+          print('All 15 APK URLs preserved')
           pathlib.Path('/tmp/store-minimal.js').write_text(re.search(r'<script>(.*?)</script>',after,re.S).group(1))
           PY
           node --check /tmp/store-minimal.js
@@ -55,6 +55,6 @@ jobs:
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: BECHIR-STORE-MINIMAL-V1-TEST
+          name: BECHIR-STORE-DOWNLOADS-TEST
           path: store-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
