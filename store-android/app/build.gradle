@@ -3,11 +3,11 @@ android {
     namespace 'com.bechir.store'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.bechir.store.test.v9preview'
+        applicationId 'com.bechir.store.test.v91preview'
         minSdk 26
         targetSdk 35
-        versionCode 6
-        versionName '1.5.0-v9-preview'
+        versionCode 7
+        versionName '1.5.1-v9.1-preview'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
