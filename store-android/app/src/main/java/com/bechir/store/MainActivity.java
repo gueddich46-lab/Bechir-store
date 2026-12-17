@@ -40,7 +40,7 @@ public class MainActivity extends Activity {
     private static final String STORE = "file:///android_asset/index.html";
     private static final String SHARE = "https://gueddich46-lab.github.io/Bechir-store/download.html";
     private static final String MIME = "application/vnd.android.package-archive";
-    // Generated from the owner's approved 15 APK links; the bridge cannot accept arbitrary URLs.
+    // Generated from the owner's approved 16 APK links; the bridge cannot accept arbitrary URLs.
     private static final String[] URLS = {"https://gueddich46-lab.github.io/Bechir-store/downloads/BECHIR-LIVE.apk",
         "https://github.com/gueddich46-lab/BechirAssistant/releases/download/assistant-v7.9.3-light/BECHIR-ASSISTANT-7.9.3-LIGHT.apk",
         "https://github.com/gueddich46-lab/BECHIR-CONNECT/releases/download/connect-v0.7/BECHIR-CONNECT-0.7.apk",
@@ -55,8 +55,9 @@ public class MainActivity extends Activity {
         "https://github.com/gueddich46-lab/nour-alqalb/releases/download/v1.0-store-icon/Nour-Alqalb.apk",
         "https://raw.githubusercontent.com/gueddich46-lab/-bouh-alqalam/refs/heads/main/downloads/bouh-alqalam.apk",
         "https://github.com/gueddich46-lab/abqari-ai/releases/download/abqari-v8.6.7-memory/ABQARI-AI-8.6.7-MEMORY.apk",
-        "https://gueddich46-lab.github.io/Bechir-store/downloads/BECHIR-MONEY.apk"};
-    private static final String[] TITLES = {"BECHIR LIVE",
+        "https://gueddich46-lab.github.io/Bechir-store/downloads/BECHIR-MONEY.apk",
+        "https://raw.githubusercontent.com/gueddich46-lab/Bechir-store/refs/heads/store-v94-preview/downloads/BECHIR-LIVE-2.8.1-ICON-PREVIEW.apk"};
+    private static final String[] TITLES = {"BECHIR LIVE 2.8",
         "BECHIR ASSISTANT",
         "BECHIR CONNECT",
         "BECHIR SYSTEM ULTRA",
@@ -70,7 +71,8 @@ public class MainActivity extends Activity {
         "نور القلب",
         "بوح القلم",
         "عبقري AI",
-        "BECHIR MONEY"};
+        "BECHIR MONEY",
+        "BECHIR LIVE 2.8.1"};
     private WebView web;
     private Transfers transfers;
 
@@ -354,4 +356,5 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
     @Override protected void onDestroy(){if(web!=null){web.removeJavascriptInterface("BechirDownloads");web.destroy();}super.onDestroy();}
 }
+
 

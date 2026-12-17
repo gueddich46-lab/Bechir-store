@@ -1,5 +1,5 @@
 """Inspect only the already approved download URLs; never infer package/version by label."""
-import json, re, pathlib, subprocess, sys, tempfile, concurrent.futures
+import json, re, pathlib, subprocess, sys, tempfile, concurrent.futures, hashlib
 base=pathlib.Path(__file__).resolve().parent / 'app' / 'src' / 'main'
 apps=json.loads(re.search(r'const apps=(\[.*?\]);',(base/'assets/index.html').read_text(),re.S).group(1))
 tools=pathlib.Path(sys.argv[1])
@@ -11,6 +11,8 @@ def inspect(item):
   with tempfile.TemporaryDirectory() as d:
    f=pathlib.Path(d)/'app.apk'
    run(['curl','--fail','--silent','--show-error','--location','--proto','=https','--proto-redir','=https','--connect-timeout','8','--max-time','40','--max-filesize','250000000','--output',str(f),url])
+   if i==15:
+    assert hashlib.sha256(f.read_bytes()).hexdigest()=='40f8824708421be8a8a80666704b9330fe0711275b5b876322eca8a631a32a23', 'Preview APK differs from the tested file'
    badging=run([str(tools/'aapt'),'dump','badging',str(f)])
    line=next(x for x in badging.splitlines() if x.startswith('package:'))
    values=dict(re.findall(r"(\w+)='([^']*)'",line))
@@ -27,6 +29,7 @@ def inspect(item):
 with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
  results=dict(pool.map(inspect,enumerate(apps)))
 meta={str(k):v for k,v in results.items() if v}
+assert meta.get('15',{}).get('package')=='com.bechir.live.iconpreview' and meta['15']['code']==19,'Approved LIVE preview could not be verified from download link'
 (base/'assets/catalog-meta.json').write_text(json.dumps(meta,ensure_ascii=False))
 packages=sorted(set(m['package'] for m in meta.values()))
 manifest=base/'AndroidManifest.xml'
@@ -36,3 +39,4 @@ assert marker in xml
 xml=xml.replace(marker,'<queries>'+''.join('<package android:name="'+p+'"/>' for p in packages)+'</queries>' if packages else '')
 manifest.write_text(xml)
 print('Verified:',len(meta),'of',sum(bool(a.get('apk')) for a in apps),flush=True)
+
