@@ -40,8 +40,8 @@ public class MainActivity extends Activity {
     private static final String STORE = "file:///android_asset/index.html";
     private static final String SHARE = "https://gueddich46-lab.github.io/Bechir-store/download.html";
     private static final String MIME = "application/vnd.android.package-archive";
-    // Generated from the owner's approved 16 APK links; the bridge cannot accept arbitrary URLs.
-    private static final String[] URLS = {"https://gueddich46-lab.github.io/Bechir-store/downloads/BECHIR-LIVE.apk",
+    // Generated from the owner's approved 15 active APK links; slot 0 is retired; the bridge cannot accept arbitrary URLs.
+    private static final String[] URLS = {"",
         "https://github.com/gueddich46-lab/BechirAssistant/releases/download/assistant-v7.9.3-light/BECHIR-ASSISTANT-7.9.3-LIGHT.apk",
         "https://github.com/gueddich46-lab/BECHIR-CONNECT/releases/download/connect-v0.7/BECHIR-CONNECT-0.7.apk",
         "https://github.com/gueddich46-lab/BECHIR-SYSTEM/releases/download/ultra-v1.0.3/BECHIR-SYSTEM-ULTRA-1.0.3.apk",
@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
         "https://github.com/gueddich46-lab/abqari-ai/releases/download/abqari-v8.6.7-memory/ABQARI-AI-8.6.7-MEMORY.apk",
         "https://gueddich46-lab.github.io/Bechir-store/downloads/BECHIR-MONEY.apk",
         "https://raw.githubusercontent.com/gueddich46-lab/Bechir-store/refs/heads/store-v94-preview/downloads/BECHIR-LIVE-2.8.1-ICON-PREVIEW.apk"};
-    private static final String[] TITLES = {"BECHIR LIVE 2.8",
+    private static final String[] TITLES = {"",
         "BECHIR ASSISTANT",
         "BECHIR CONNECT",
         "BECHIR SYSTEM ULTRA",
@@ -72,7 +72,7 @@ public class MainActivity extends Activity {
         "بوح القلم",
         "عبقري AI",
         "BECHIR MONEY",
-        "BECHIR LIVE 2.8.1"};
+        "BECHIR LIVE"};
     private WebView web;
     private Transfers transfers;
 
@@ -124,7 +124,7 @@ public class MainActivity extends Activity {
         web.loadUrl(STORE);
     }
     private int indexOf(String url) {
-        for(int i=0;i<URLS.length;i++) if(URLS[i].equals(url)) return i;
+        for(int i=0;i<URLS.length;i++) if(!URLS[i].isEmpty()&&URLS[i].equals(url)) return i;
         return -1;
     }
     private boolean handle(String url) {
@@ -211,6 +211,25 @@ public class MainActivity extends Activity {
         private JSONObject merged(int i){
             JSONObject s=status(i);try{s.put("app",appState(i,false));}catch(Exception ignored){}return s;
         }
+        @JavascriptInterface public synchronized String uninstall(int i){
+            if(!validIndex(i))return response(object("idle",0,-1,""),"");
+            JSONObject m=metadata(i);String kind=appState(i,true).optString("kind");
+            if(m==null||!("installed".equals(kind)||"installedNoLaunch".equals(kind)||"update".equals(kind)))
+                return response(merged(i),"لم يتم التحقق من التطبيق المثبت.");
+            String state=status(i).optString("state");
+            if("queued".equals(state)||"running".equals(state)||"paused".equals(state)||"unknown".equals(state))
+                return response(merged(i),"أوقف التنزيل قبل إزالة التطبيق.");
+            String pkg=m.optString("package");
+            // Exact verified catalog package only; Android's own uninstaller requests confirmation.
+            if(pkg.isEmpty()||pkg.equals(getPackageName()))return response(merged(i),"لا يمكن إزالة هذا التطبيق من هنا.");
+            PackageInfo installed=installed(pkg);
+            if(installed==null||!signers(installed).equals(expected(m)))return response(merged(i),"لم يتم التحقق من توقيع التطبيق المثبت.");
+            runOnUiThread(()->{
+                try{startActivity(new Intent(Intent.ACTION_UNINSTALL_PACKAGE,Uri.fromParts("package",pkg,null)));}
+                catch(Exception e){toast("تعذر فتح شاشة إزالة التطبيق في Android.");}
+            });
+            return response(merged(i),"إذا أكدت الإزالة في Android فستُحذف بيانات التطبيق المحلية.");
+        }
         @JavascriptInterface public synchronized String open(int i){
             if(!validIndex(i))return response(object("idle",0,-1,""),"");
             JSONObject m=metadata(i);String kind=appState(i,true).optString("kind");
@@ -219,7 +238,7 @@ public class MainActivity extends Activity {
             if(action!=null)runOnUiThread(()->{try{startActivity(action);}catch(Exception e){toast("تعذر فتح التطبيق.");}});
             return response(merged(i),"");
         }
-        private boolean validIndex(int i){return i>=0&&i<URLS.length;}
+        private boolean validIndex(int i){return i>=0&&i<URLS.length&&!URLS[i].isEmpty();}
         private String idKey(int i){return "id_"+i;}
         private String nameKey(int i){return "file_"+i;}
         private long id(int i){return prefs.getLong(idKey(i),-1);}
@@ -276,7 +295,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public synchronized String snapshot(){
             JSONObject result=new JSONObject();
-            for(int i=0;i<URLS.length;i++)try{result.put(String.valueOf(i),merged(i));}catch(Exception ignored){}
+            for(int i=0;i<URLS.length;i++)if(validIndex(i))try{result.put(String.valueOf(i),merged(i));}catch(Exception ignored){}
             return result.toString();
         }
         @JavascriptInterface public synchronized String start(int i){
@@ -356,5 +375,6 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
     @Override protected void onDestroy(){if(web!=null){web.removeJavascriptInterface("BechirDownloads");web.destroy();}super.onDestroy();}
 }
+
 
 
