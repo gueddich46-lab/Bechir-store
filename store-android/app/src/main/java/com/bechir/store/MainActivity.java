@@ -7,6 +7,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.os.SystemClock;
+import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
+import java.security.MessageDigest;
+import java.util.TreeSet;
+import org.json.JSONArray;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
@@ -134,6 +142,81 @@ public class MainActivity extends Activity {
         private final DownloadManager manager=(DownloadManager)getSystemService(Context.DOWNLOAD_SERVICE);
         private final SharedPreferences prefs=getSharedPreferences("bechir_transfers",MODE_PRIVATE);
         private final HashMap<Long,Boolean> validated=new HashMap<>();
+        private final JSONObject catalog=readCatalog();
+        private final HashMap<Integer,JSONObject> appCache=new HashMap<>();
+        private long cacheTime=0;
+        private JSONObject readCatalog(){
+            try(InputStream input=getAssets().open("catalog-meta.json"); ByteArrayOutputStream output=new ByteArrayOutputStream()){
+                byte[] buffer=new byte[4096];int n;while((n=input.read(buffer))!=-1)output.write(buffer,0,n);
+                return new JSONObject(output.toString("UTF-8"));
+            }catch(Exception e){return new JSONObject();}
+        }
+        private int flags(){return Build.VERSION.SDK_INT>=28?PackageManager.GET_SIGNING_CERTIFICATES:PackageManager.GET_SIGNATURES;}
+        private long code(PackageInfo p){return Build.VERSION.SDK_INT>=28?p.getLongVersionCode():p.versionCode;}
+        private TreeSet<String> signers(PackageInfo p){
+            TreeSet<String> result=new TreeSet<>();
+            if(p==null)return result;
+            try{
+                Signature[] ss=Build.VERSION.SDK_INT>=28?(p.signingInfo==null?null:p.signingInfo.getApkContentsSigners()):p.signatures;
+                if(ss!=null)for(Signature s:ss){
+                    byte[] hash=MessageDigest.getInstance("SHA-256").digest(s.toByteArray());
+                    StringBuilder hex=new StringBuilder();for(byte b:hash)hex.append(String.format(Locale.ROOT,"%02x",b&255));
+                    result.add(hex.toString());
+                }
+            }catch(Exception e){result.clear();}
+            return result;
+        }
+        private TreeSet<String> expected(JSONObject m){
+            TreeSet<String> r=new TreeSet<>();if(m==null)return r;
+            JSONArray a=m.optJSONArray("signers");if(a!=null)for(int k=0;k<a.length();k++)r.add(a.optString(k));return r;
+        }
+        private PackageInfo installed(String name){
+            if(name==null||name.isEmpty())return null;
+            try{return getPackageManager().getPackageInfo(name,flags());}catch(PackageManager.NameNotFoundException e){return null;}
+        }
+        private PackageInfo archive(int i){
+            File f=file(i);if(f==null||!f.isFile())return null;
+            return getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(),flags());
+        }
+        private boolean matches(PackageInfo apk,JSONObject metadata){
+            if(apk==null||signers(apk).isEmpty())return false;
+            return metadata==null||(apk.packageName.equals(metadata.optString("package"))&&signers(apk).equals(expected(metadata)));
+        }
+        private synchronized void invalidateApps(){appCache.clear();cacheTime=0;}
+        private JSONObject metadata(int i){return catalog.optJSONObject(String.valueOf(i));}
+        private JSONObject appState(int i,boolean fresh){
+            long now=SystemClock.elapsedRealtime();if(fresh||now-cacheTime>4000){appCache.clear();cacheTime=now;}
+            if(appCache.containsKey(i))return appCache.get(i);
+            JSONObject r=new JSONObject();
+            try{
+                JSONObject m=metadata(i);
+                if(m==null){r.put("kind","unverified");}
+                else{
+                    String pkg=m.optString("package");PackageInfo installed=installed(pkg);
+                    r.put("availableVersion",m.optString("label"));r.put("availableCode",m.optLong("code"));
+                    if(installed==null)r.put("kind","available");
+                    else{
+                        r.put("installedVersion",installed.versionName==null?"":installed.versionName);
+                        r.put("installedCode",code(installed));
+                        if(!signers(installed).equals(expected(m)))r.put("kind","conflict");
+                        else if(code(installed)<m.optLong("code"))r.put("kind","update");
+                        else r.put("kind",getPackageManager().getLaunchIntentForPackage(pkg)!=null?"installed":"installedNoLaunch");
+                    }
+                }
+            }catch(Exception e){try{r.put("kind","unverified");}catch(Exception ignored){}}
+            appCache.put(i,r);return r;
+        }
+        private JSONObject merged(int i){
+            JSONObject s=status(i);try{s.put("app",appState(i,false));}catch(Exception ignored){}return s;
+        }
+        @JavascriptInterface public synchronized String open(int i){
+            if(!validIndex(i))return response(object("idle",0,-1,""),"");
+            JSONObject m=metadata(i);String kind=appState(i,true).optString("kind");
+            if(m==null||!"installed".equals(kind))return response(merged(i),"لا يمكن فتح التطبيق من المتجر حالياً.");
+            Intent action=getPackageManager().getLaunchIntentForPackage(m.optString("package"));
+            if(action!=null)runOnUiThread(()->{try{startActivity(action);}catch(Exception e){toast("تعذر فتح التطبيق.");}});
+            return response(merged(i),"");
+        }
         private boolean validIndex(int i){return i>=0&&i<URLS.length;}
         private String idKey(int i){return "id_"+i;}
         private String nameKey(int i){return "file_"+i;}
@@ -178,11 +261,11 @@ public class MainActivity extends Activity {
                     // Validate the downloaded archive once; Android's installer independently verifies signing.
                     Boolean ok=validated.get(transferId);
                     if(ok==null) {
-                        PackageInfo apk=getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(),0);
-                        ok=apk!=null;
+                        PackageInfo apk=archive(i);
+                        ok=matches(apk,metadata(i));
                         validated.put(transferId,ok);
                     }
-                    if(!ok)return object("failed",bytes,total,"المصدر أعاد ملفاً غير صالح للتثبيت.");
+                    if(!ok)return object("failed",bytes,total,"تعذر التحقق من هوية ملف التطبيق أو توقيعه.");
                     return object("ready",f.length(),f.length(),"");
                 }
             }catch(Exception ignored){return object("unknown",0,-1,"تعذر قراءة حالة التنزيل مؤقتاً.");}
@@ -191,12 +274,15 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public synchronized String snapshot(){
             JSONObject result=new JSONObject();
-            for(int i=0;i<URLS.length;i++)if(id(i)>=0)try{result.put(String.valueOf(i),status(i));}catch(Exception ignored){}
+            for(int i=0;i<URLS.length;i++)try{result.put(String.valueOf(i),merged(i));}catch(Exception ignored){}
             return result.toString();
         }
         @JavascriptInterface public synchronized String start(int i){
             if(!validIndex(i))return response(object("idle",0,-1,""),"لا يوجد APK لهذا التطبيق.");
-            JSONObject now=status(i);String state=now.optString("state");
+            JSONObject now=merged(i);String state=now.optString("state");
+            String kind=appState(i,true).optString("kind");
+            if("conflict".equals(kind))return response(now,"توقيع النسخة المثبتة مختلف. لن نحذفها أو نثبت فوقها.");
+            if("installed".equals(kind)||"installedNoLaunch".equals(kind))return response(now,"الإصدار المثبت مساوي للمتوفر أو أحدث منه.");
             if("running".equals(state)||"queued".equals(state)||"paused".equals(state)||"ready".equals(state)||"unknown".equals(state))return response(now,"");
             // Delete only a previously failed transfer belonging to this app, never a completed user file.
             if(id(i)>=0&&"failed".equals(state)){
@@ -232,6 +318,15 @@ public class MainActivity extends Activity {
             if(!validIndex(i))return response(object("idle",0,-1,""),"");
             JSONObject now=status(i);
             if(!"ready".equals(now.optString("state")))return response(now,"انتظر اكتمال تنزيل ملف صالح.");
+            try{
+                PackageInfo apk=archive(i);
+                if(!matches(apk,metadata(i)))return response(now,"تعذر التحقق من هوية الملف وتوقيعه.");
+                PackageInfo existing=installed(apk.packageName);
+                if(existing!=null){
+                    if(!signers(existing).equals(signers(apk)))return response(now,"توقيع النسخة المثبتة مختلف. لن نحذفها أو نثبت فوقها.");
+                    if(code(apk)<=code(existing))return response(now,"الإصدار المثبت مساوي لهذا الملف أو أحدث منه.");
+                }
+            }catch(Exception e){return response(now,"تعذر فحص توافق التحديث؛ لن نبدأ التثبيت.");}
             // Explicit user action only. Android owns all permission and installation confirmation screens.
             if(!getPackageManager().canRequestPackageInstalls()){
                 runOnUiThread(()->{
@@ -255,6 +350,8 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override protected void onResume(){super.onResume();if(transfers!=null)transfers.invalidateApps();}
     @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
     @Override protected void onDestroy(){if(web!=null){web.removeJavascriptInterface("BechirDownloads");web.destroy();}super.onDestroy();}
 }
+

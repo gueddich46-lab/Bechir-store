@@ -28,6 +28,8 @@ jobs:
           gradle-version: '8.10.2'
       - name: Verify approved PNG launcher icon
         run: cmp icons/bechir_store_logo.png store-android/app/src/main/res/drawable-nodpi/store_launcher.png
+      - name: Verify catalog APK identities
+        run: python3 store-android/inspect_catalog.py "$ANDROID_HOME/build-tools/35.0.0"
       - name: Build APK
         working-directory: store-android
         run: gradle --no-daemon assembleDebug
