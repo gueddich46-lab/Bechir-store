@@ -6,8 +6,25 @@ android {
         applicationId 'com.bechir.store.test.v94preview'
         minSdk 26
         targetSdk 35
-        versionCode 11
-        versionName '1.5.5-v9.4.1-preview'
+        versionCode 12
+        versionName '2.0.0-platform'
+    }
+    signingConfigs {
+        release {
+            def keyPath = System.getenv('BECHIR_STORE_KEYSTORE_PATH')
+            if (keyPath) {
+                storeFile file(keyPath)
+                storePassword System.getenv('BECHIR_STORE_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('BECHIR_STORE_KEY_ALIAS')
+                keyPassword System.getenv('BECHIR_STORE_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('BECHIR_STORE_KEYSTORE_PATH')) signingConfig signingConfigs.release
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

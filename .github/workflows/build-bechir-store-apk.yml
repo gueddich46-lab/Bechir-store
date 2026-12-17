@@ -1,6 +1,11 @@
 name: Build BECHIR STORE APK
 on:
   workflow_dispatch:
+    inputs:
+      signed_release:
+        description: 'Build with the owner-provided permanent signing key'
+        type: boolean
+        default: false
   push:
     paths:
       - 'store-android/**'
@@ -30,11 +35,35 @@ jobs:
         run: cmp icons/bechir_store_logo.png store-android/app/src/main/res/drawable-nodpi/store_launcher.png
       - name: Verify catalog APK identities
         run: python3 store-android/inspect_catalog.py "$ANDROID_HOME/build-tools/35.0.0"
+      - name: Verify public catalog endpoint
+        run: |
+          curl --fail --silent --show-error --proto '=https' --max-time 40 --output /tmp/bechir-catalog.json https://raw.githubusercontent.com/gueddich46-lab/Bechir-store/refs/heads/store-v10-platform/catalog/catalog-v1.json
+          python3 store-android/check_public_catalog.py /tmp/bechir-catalog.json
       - name: Build APK
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.signed_release }}
         working-directory: store-android
         run: gradle --no-daemon assembleDebug
+      - name: Build with permanent signing key
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.signed_release }}
+        working-directory: store-android
+        env:
+          BECHIR_STORE_KEYSTORE_B64: ${{ secrets.BECHIR_STORE_KEYSTORE_B64 }}
+          BECHIR_STORE_KEYSTORE_PASSWORD: ${{ secrets.BECHIR_STORE_KEYSTORE_PASSWORD }}
+          BECHIR_STORE_KEY_ALIAS: ${{ secrets.BECHIR_STORE_KEY_ALIAS }}
+          BECHIR_STORE_KEY_PASSWORD: ${{ secrets.BECHIR_STORE_KEY_PASSWORD }}
+        run: |
+          set -eu
+          test -n "$BECHIR_STORE_KEYSTORE_B64" && test -n "$BECHIR_STORE_KEYSTORE_PASSWORD" && test -n "$BECHIR_STORE_KEY_ALIAS" && test -n "$BECHIR_STORE_KEY_PASSWORD"
+          umask 077
+          export BECHIR_STORE_KEYSTORE_PATH="$RUNNER_TEMP/bechir-store.jks"
+          trap 'rm -f "$BECHIR_STORE_KEYSTORE_PATH"' EXIT
+          printf '%s' "$BECHIR_STORE_KEYSTORE_B64" | base64 -d > "$BECHIR_STORE_KEYSTORE_PATH"
+          gradle --no-daemon assembleRelease
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: BECHIR-STORE-1.4.0-APK
-          path: store-android/app/build/outputs/apk/debug/app-debug.apk
+          name: BECHIR-STORE-V10-APK
+          path: |
+            store-android/app/build/outputs/apk/debug/app-debug.apk
+            store-android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error

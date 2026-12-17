@@ -36,7 +36,8 @@ manifest=base/'AndroidManifest.xml'
 xml=manifest.read_text()
 marker='<!-- VERIFIED_CATALOG_QUERIES -->'
 assert marker in xml
-xml=xml.replace(marker,'<queries>'+''.join('<package android:name="'+p+'"/>' for p in packages)+'</queries>' if packages else '')
+xml=xml.replace(marker,'<queries><intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>'+''.join('<package android:name="'+p+'"/>' for p in packages)+'</queries>' if packages else '')
 manifest.write_text(xml)
 print('Verified:',len(meta),'of',sum(bool(a.get('apk')) for a in apps),flush=True)
+
 

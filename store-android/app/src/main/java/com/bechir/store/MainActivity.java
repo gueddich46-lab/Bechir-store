@@ -40,39 +40,6 @@ public class MainActivity extends Activity {
     private static final String STORE = "file:///android_asset/index.html";
     private static final String SHARE = "https://gueddich46-lab.github.io/Bechir-store/download.html";
     private static final String MIME = "application/vnd.android.package-archive";
-    // Generated from the owner's approved 15 active APK links; slot 0 is retired; the bridge cannot accept arbitrary URLs.
-    private static final String[] URLS = {"",
-        "https://github.com/gueddich46-lab/BechirAssistant/releases/download/assistant-v7.9.3-light/BECHIR-ASSISTANT-7.9.3-LIGHT.apk",
-        "https://github.com/gueddich46-lab/BECHIR-CONNECT/releases/download/connect-v0.7/BECHIR-CONNECT-0.7.apk",
-        "https://github.com/gueddich46-lab/BECHIR-SYSTEM/releases/download/ultra-v1.0.3/BECHIR-SYSTEM-ULTRA-1.0.3.apk",
-        "https://github.com/gueddich46-lab/BechirShop/releases/download/shop-apks/BECHIR-SHOP.apk",
-        "https://github.com/gueddich46-lab/BechirShop/releases/download/shop-apks/BECHIR-SHOP-PRO.apk",
-        "https://github.com/gueddich46-lab/BechirStock/releases/download/stock-download/BECHIR-STOCK.apk",
-        "https://gueddich46-lab.github.io/Bechir-store/downloads/app-debug.apk",
-        "https://gueddich46-lab.github.io/Bechir-store/downloads/BECHIR-KEYBOARD.apk",
-        "https://github.com/gueddich46-lab/Bechir-store/releases/download/bechir-mushaf-offline-v1.1/app-debug.apk",
-        "https://github.com/gueddich46-lab/bechir-note/releases/download/v1.0-store-icon/BECHIR-NOTE.apk",
-        "https://github.com/gueddich46-lab/nour-alqalb/releases/download/v1.0-store-icon/Nour-Alqalb.apk",
-        "https://raw.githubusercontent.com/gueddich46-lab/-bouh-alqalam/refs/heads/main/downloads/bouh-alqalam.apk",
-        "https://github.com/gueddich46-lab/abqari-ai/releases/download/abqari-v8.6.7-memory/ABQARI-AI-8.6.7-MEMORY.apk",
-        "https://gueddich46-lab.github.io/Bechir-store/downloads/BECHIR-MONEY.apk",
-        "https://raw.githubusercontent.com/gueddich46-lab/Bechir-store/refs/heads/store-v94-preview/downloads/BECHIR-LIVE-2.8.1-ICON-PREVIEW.apk"};
-    private static final String[] TITLES = {"",
-        "BECHIR ASSISTANT",
-        "BECHIR CONNECT",
-        "BECHIR SYSTEM ULTRA",
-        "BECHIR SHOP",
-        "BECHIR SHOP PRO",
-        "BECHIR STOCK",
-        "كراس بشير",
-        "BECHIR KEYBOARD",
-        "مصحف بشير",
-        "BECHIR NOTE",
-        "نور القلب",
-        "بوح القلم",
-        "عبقري AI",
-        "BECHIR MONEY",
-        "BECHIR LIVE"};
     private WebView web;
     private Transfers transfers;
 
@@ -123,10 +90,7 @@ public class MainActivity extends Activity {
         // On every launch use the bundled page only; no untrusted restored remote history.
         web.loadUrl(STORE);
     }
-    private int indexOf(String url) {
-        for(int i=0;i<URLS.length;i++) if(!URLS[i].isEmpty()&&URLS[i].equals(url)) return i;
-        return -1;
-    }
+    private int indexOf(String url) {return transfers==null?-1:transfers.indexOfUrl(url);}
     private boolean handle(String url) {
         Uri u=Uri.parse(url);
         if ("file".equals(u.getScheme()) && "/android_asset/index.html".equals(u.getPath())) return false;
@@ -144,15 +108,10 @@ public class MainActivity extends Activity {
         private final DownloadManager manager=(DownloadManager)getSystemService(Context.DOWNLOAD_SERVICE);
         private final SharedPreferences prefs=getSharedPreferences("bechir_transfers",MODE_PRIVATE);
         private final HashMap<Long,Boolean> validated=new HashMap<>();
-        private final JSONObject catalog=readCatalog();
+        private final CatalogStore catalog=new CatalogStore(MainActivity.this);
+        private boolean catalogLoading=false;private String catalogStatus="محفوظ محلياً";
         private final HashMap<Integer,JSONObject> appCache=new HashMap<>();
         private long cacheTime=0;
-        private JSONObject readCatalog(){
-            try(InputStream input=getAssets().open("catalog-meta.json"); ByteArrayOutputStream output=new ByteArrayOutputStream()){
-                byte[] buffer=new byte[4096];int n;while((n=input.read(buffer))!=-1)output.write(buffer,0,n);
-                return new JSONObject(output.toString("UTF-8"));
-            }catch(Exception e){return new JSONObject();}
-        }
         private int flags(){return Build.VERSION.SDK_INT>=28?PackageManager.GET_SIGNING_CERTIFICATES:PackageManager.GET_SIGNATURES;}
         private long code(PackageInfo p){return Build.VERSION.SDK_INT>=28?p.getLongVersionCode():p.versionCode;}
         private TreeSet<String> signers(PackageInfo p){
@@ -182,10 +141,44 @@ public class MainActivity extends Activity {
         }
         private boolean matches(PackageInfo apk,JSONObject metadata){
             if(apk==null||signers(apk).isEmpty())return false;
-            return metadata==null||(apk.packageName.equals(metadata.optString("package"))&&signers(apk).equals(expected(metadata)));
+            return metadata==null||(apk.packageName.equals(metadata.optString("package"))&&signers(apk).equals(expected(metadata))&&code(apk)==metadata.optLong("code"));
+        }
+        private boolean checksum(int i,JSONObject m){
+            if(m==null||m.optString("sha256").isEmpty())return true;
+            try(InputStream in=new java.io.FileInputStream(file(i))){
+                MessageDigest digest=MessageDigest.getInstance("SHA-256");byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1)digest.update(b,0,n);
+                StringBuilder hex=new StringBuilder();for(byte x:digest.digest())hex.append(String.format(Locale.ROOT,"%02x",x&255));return hex.toString().equals(m.optString("sha256"));
+            }catch(Exception e){return false;}
+        }
+        private synchronized int indexOfUrl(String url){for(int i=0;i<catalog.apps.length();i++)if(validIndex(i)&&catalog.url(i).equals(url))return i;return -1;}
+        @JavascriptInterface public synchronized int catalogRevision(){return catalog.revision;}
+        @JavascriptInterface public synchronized String catalogApps(){return catalog.apps.toString();}
+        @JavascriptInterface public synchronized String catalogInfo(){
+            JSONObject o=new JSONObject();try{o.put("revision",catalog.revision);o.put("status",catalogStatus);o.put("loading",catalogLoading);}catch(Exception ignored){}return o.toString();
+        }
+        @JavascriptInterface public synchronized void refreshCatalog(){
+            if(catalogLoading)return;catalogLoading=true;catalogStatus="جارٍ التحقق من الكتالوج...";
+            new Thread(()->{
+                try{
+                    JSONObject next=catalog.fetch();
+                    synchronized(Transfers.this){
+                        if(next.optInt("revision")==catalog.revision){catalogStatus="الكتالوج محدّث";return;}
+                        if(!catalog.validate(next)){catalogStatus="تعذر التحقق من الكتالوج الجديد؛ النسخة المحفوظة تعمل";return;}
+                        // Never swap the download index or link while a transfer is active.
+                        for(int i=0;i<catalog.apps.length();i++)if(validIndex(i)){
+                            String state=status(i).optString("state");
+                            if("running".equals(state)||"queued".equals(state)||"paused".equals(state)||"unknown".equals(state)){
+                                catalogStatus="يمكن تحديث الكتالوج بعد اكتمال التنزيل";return;
+                            }
+                        }
+                        if(catalog.apply(next,true)){appCache.clear();validated.clear();cacheTime=0;catalogStatus="الكتالوج محدّث";}
+                    }
+                }catch(Exception e){synchronized(Transfers.this){catalogStatus="تعذر الاتصال؛ الكتالوج المحفوظ يعمل";}}
+                finally{synchronized(Transfers.this){catalogLoading=false;}}
+            },"BECHIR-Catalog").start();
         }
         private synchronized void invalidateApps(){appCache.clear();cacheTime=0;}
-        private JSONObject metadata(int i){return catalog.optJSONObject(String.valueOf(i));}
+        private JSONObject metadata(int i){return catalog.metadata(i);}
         private JSONObject appState(int i,boolean fresh){
             long now=SystemClock.elapsedRealtime();if(fresh||now-cacheTime>4000){appCache.clear();cacheTime=now;}
             if(appCache.containsKey(i))return appCache.get(i);
@@ -238,9 +231,9 @@ public class MainActivity extends Activity {
             if(action!=null)runOnUiThread(()->{try{startActivity(action);}catch(Exception e){toast("تعذر فتح التطبيق.");}});
             return response(merged(i),"");
         }
-        private boolean validIndex(int i){return i>=0&&i<URLS.length&&!URLS[i].isEmpty();}
-        private String idKey(int i){return "id_"+i;}
-        private String nameKey(int i){return "file_"+i;}
+        private boolean validIndex(int i){return i>=0&&i<catalog.apps.length()&&!catalog.url(i).isEmpty();}
+        private String idKey(int i){return "id_"+catalog.transferKey(i);}
+        private String nameKey(int i){return "file_"+catalog.transferKey(i);}
         private long id(int i){return prefs.getLong(idKey(i),-1);}
         private File file(int i){
             String name=prefs.getString(nameKey(i),"");
@@ -283,7 +276,7 @@ public class MainActivity extends Activity {
                     Boolean ok=validated.get(transferId);
                     if(ok==null) {
                         PackageInfo apk=archive(i);
-                        ok=matches(apk,metadata(i));
+                        ok=matches(apk,metadata(i))&&checksum(i,metadata(i));
                         validated.put(transferId,ok);
                     }
                     if(!ok)return object("failed",bytes,total,"تعذر التحقق من هوية ملف التطبيق أو توقيعه.");
@@ -295,7 +288,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public synchronized String snapshot(){
             JSONObject result=new JSONObject();
-            for(int i=0;i<URLS.length;i++)if(validIndex(i))try{result.put(String.valueOf(i),merged(i));}catch(Exception ignored){}
+            for(int i=0;i<catalog.apps.length();i++)if(validIndex(i))try{result.put(String.valueOf(i),merged(i));}catch(Exception ignored){}
             return result.toString();
         }
         @JavascriptInterface public synchronized String start(int i){
@@ -312,11 +305,11 @@ public class MainActivity extends Activity {
                 prefs.edit().remove(idKey(i)).remove(nameKey(i)).commit();
             }
             try{
-                String base=URLUtil.guessFileName(URLS[i],null,MIME).replaceAll("[^a-zA-Z0-9._-]","_");
+                String base=URLUtil.guessFileName(catalog.url(i),null,MIME).replaceAll("[^a-zA-Z0-9._-]","_");
                 if(!base.toLowerCase(Locale.ROOT).endsWith(".apk"))base="application.apk";
                 String filename="bechir-"+i+"-"+System.currentTimeMillis()+"-"+base;
-                DownloadManager.Request r=new DownloadManager.Request(Uri.parse(URLS[i]));
-                r.setTitle(TITLES[i]);r.setDescription("BECHIR STORE");
+                DownloadManager.Request r=new DownloadManager.Request(Uri.parse(catalog.url(i)));
+                r.setTitle(catalog.title(i));r.setDescription("BECHIR STORE");
                 r.setMimeType(MIME);
                 r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
                 r.setDestinationInExternalFilesDir(MainActivity.this,Environment.DIRECTORY_DOWNLOADS,filename);
@@ -341,7 +334,7 @@ public class MainActivity extends Activity {
             if(!"ready".equals(now.optString("state")))return response(now,"انتظر اكتمال تنزيل ملف صالح.");
             try{
                 PackageInfo apk=archive(i);
-                if(!matches(apk,metadata(i)))return response(now,"تعذر التحقق من هوية الملف وتوقيعه.");
+                if(!matches(apk,metadata(i))||!checksum(i,metadata(i)))return response(now,"تعذر التحقق من هوية الملف وتوقيعه.");
                 PackageInfo existing=installed(apk.packageName);
                 if(existing!=null){
                     if(!signers(existing).equals(signers(apk)))return response(now,"توقيع النسخة المثبتة مختلف. لن نحذفها أو نثبت فوقها.");
