@@ -3,6 +3,7 @@ import json, re, pathlib, subprocess, sys, tempfile, concurrent.futures, hashlib
 base=pathlib.Path(__file__).resolve().parent / 'app' / 'src' / 'main'
 apps=json.loads(re.search(r'const apps=(\[.*?\]);',(base/'assets/index.html').read_text(),re.S).group(1))
 tools=pathlib.Path(sys.argv[1])
+expected=json.loads((base.parents[3]/'catalog/catalog-v1.json').read_text())['metadata']
 def run(args): return subprocess.run(args,capture_output=True,text=True,check=True,timeout=60,encoding='utf-8',errors='replace').stdout
 def inspect(item):
  i,a=item; url=a.get('apk','')
@@ -11,8 +12,11 @@ def inspect(item):
   with tempfile.TemporaryDirectory() as d:
    f=pathlib.Path(d)/'app.apk'
    run(['curl','--fail','--silent','--show-error','--location','--proto','=https','--proto-redir','=https','--connect-timeout','8','--max-time','40','--max-filesize','250000000','--output',str(f),url])
+   pinned=expected.get(str(i),{}).get('sha256')
    if i==15:
-    assert hashlib.sha256(f.read_bytes()).hexdigest()=='40f8824708421be8a8a80666704b9330fe0711275b5b876322eca8a631a32a23', 'Preview APK differs from the tested file'
+    assert pinned=='40f8824708421be8a8a80666704b9330fe0711275b5b876322eca8a631a32a23', 'Approved LIVE hash changed'
+   if pinned:
+    assert re.fullmatch(r'[a-f0-9]{64}',pinned) and hashlib.sha256(f.read_bytes()).hexdigest()==pinned, 'APK differs from the verified catalog digest'
    badging=run([str(tools/'aapt'),'dump','badging',str(f)])
    line=next(x for x in badging.splitlines() if x.startswith('package:'))
    values=dict(re.findall(r"(\w+)='([^']*)'",line))
@@ -22,7 +26,9 @@ def inspect(item):
    certs=sorted(set(re.findall(r'^Signer #\d+ certificate SHA-256 digest:\s*([a-fA-F0-9]{64})\s*$',sigs,re.M)))
    if not certs: raise ValueError('no verified signer')
    print(f'{i}: {a["name"]} verified {name} {code}',flush=True)
-   return i,{'package':name,'code':code,'label':values.get('versionName',''),'signers':[x.lower() for x in certs]}
+   record={'package':name,'code':code,'label':values.get('versionName',''),'signers':[x.lower() for x in certs]}
+   if pinned: record['sha256']=pinned
+   return i,record
  except Exception as e:
   print(f'{i}: {a["name"]} unavailable ({type(e).__name__})',flush=True)
   return i,None

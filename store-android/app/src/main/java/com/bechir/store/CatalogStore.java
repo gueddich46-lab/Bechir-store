@@ -102,7 +102,9 @@ final class CatalogStore {
     }
     String transferKey(int i){
         JSONObject original=originalApps.optJSONObject(i), initial=originalMetadata.optJSONObject(String.valueOf(i)), current=metadata(i);
-        if(original!=null&&url(i).equals(original.optString("apk"))&&(initial==null?current==null:current!=null&&initial.optLong("code")==current.optLong("code")))return String.valueOf(i);
+        // Slots added after the original 2.0 catalog keep their URL/version/hash-based key
+        // even when they are subsequently bundled, preserving existing download state.
+        if(i<17&&original!=null&&url(i).equals(original.optString("apk"))&&(initial==null?current==null:current!=null&&initial.optLong("code")==current.optLong("code")))return String.valueOf(i);
         // Stable slot+URL+version, no old transfer reused for a changed download.
         try{
             byte[] hash=java.security.MessageDigest.getInstance("SHA-256").digest((url(i)+"|"+(current==null?0:current.optLong("code"))+"|"+(current==null?"":current.optString("sha256"))).getBytes(StandardCharsets.UTF_8));
