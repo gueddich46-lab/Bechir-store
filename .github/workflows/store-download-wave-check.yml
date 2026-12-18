@@ -1,0 +1,24 @@
+name: Verify BECHIR Wave download UI
+on:
+  push:
+    branches: [store-download-wave-development]
+    paths: ['store-android/**','.github/workflows/store-download-wave-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wave:
+    if: github.ref == 'refs/heads/store-download-wave-development'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser test tools
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Test wave against native download snapshot fixture
+        run: node store-android/download-wave.test.cjs
