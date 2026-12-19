@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync('bechir-mushaf-android/scripts/interactive-reader.html','utf8');
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const functions=script.split('\n').filter(l=>/^function (syncTajweedVisibility|setTajweedVisible)\(/.test(l)).join('\n');
+const el=Object.fromEntries(['bigReader','tajweedToggle','legendBtn'].map(k=>[k,{textContent:'',classList:{toggle(c,v){this[c]=v}},setAttribute(k,v){this[k]=v}}]));
+const storage=new Map();
+const create=()=>{const ctx=vm.createContext({document:{getElementById:k=>el[k]},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}});vm.runInContext("let tajweedVisible=localStorage.getItem('bechirMushafTajweedVisible')!=='0';"+functions+"\nsyncTajweedVisibility()",ctx);return ctx};
+assert.match(html,/#bigReader\.tajweed-off \.bigVerse span:not\(\.verseNumber\)\{color:inherit!important\}/);
+const c=create();assert.equal(el.bigReader.classList['tajweed-off'],false);assert.equal(el.tajweedToggle['aria-pressed'],'true');
+c.setTajweedVisible(false);assert.equal(el.bigReader.classList['tajweed-off'],true);assert.equal(storage.get('bechirMushafTajweedVisible'),'0');assert.equal(el.tajweedToggle['aria-pressed'],'false');
+const refreshed=create();assert.equal(el.bigReader.classList['tajweed-off'],true);
+refreshed.setTajweedVisible(true);assert.equal(el.bigReader.classList['tajweed-off'],false);assert.equal(storage.get('bechirMushafTajweedVisible'),'1');assert.equal(el.tajweedToggle['aria-pressed'],'true');
+assert.ok(!/renderLarge|playAyah|replaceChildren|innerHTML/.test(functions),'Toggle must not rebuild verses or restart audio');
+console.log('Color toggle, initial state, persisted preference and no text/audio mutation passed.');
