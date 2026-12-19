@@ -66,19 +66,22 @@ def render_word(ref,word,targets):
         char=word[offset]; indexes=group.get(offset,[])
         mark=unicodedata.category(char).startswith('M')
         outcome='separable'
-        # Dar al-Maarifa paints both the alif and its madd sign the same
-        # color at this observed location. NFC may combine these codepoints.
-        # Prove that the composition preserves identical shaped glyph positions.
+        # In this printed edition the alif and its madd sign are explicitly
+        # both deep red. The font may assign separate glyphs to the same
+        # cluster; only accept the known two-glyph pair, NOT other clusters.
         composed=False
-        if (not indexes and char=='\u0653' and offset>0 and word[offset-1]=='ا'
-                and targets.get(offset-1)==family and len(group.get(offset-1,[]))==1):
-            nfc=unicodedata.normalize('NFC',word)
-            if nfc!=word and signature(shape(nfc,hb.BufferClusterLevel.CHARACTERS))==signature(b):
-                indexes=group[offset-1];composed=True
+        base=offset if char=='ا' else offset-1 if char=='\u0653' else -1
+        if (base>=0 and word[base:base+2]=='ا\u0653' and
+                targets.get(base)==targets.get(base+1)==family):
+            pair=group.get(base,[])
+            pair_names={names[rows[i][0]] for i in pair}
+            if (len(pair)==2 and pair_names=={'uni0653.small','uni0627.fina'}
+                and (not group.get(base+1) or group.get(base+1)==pair)):
+                indexes=pair;composed=True
         if not unchanged: outcome='shaping_changed_or_missing_glyph'
         elif not indexes: outcome='consumed_by_cluster_or_ligature'
         elif mark and not composed and any(classes.get(names[rows[i][0]],0)!=3 for i in indexes): outcome='mark_not_independent'
-        elif not mark and any(classes.get(names[rows[i][0]],0) in (2,3) for i in indexes): outcome='mixed_ligature_or_mark'
+        elif not mark and not composed and any(classes.get(names[rows[i][0]],0) in (2,3) for i in indexes): outcome='mixed_ligature_or_mark'
         elif any(i in paint and paint[i]!=family for i in indexes): outcome='overlapping_target'
         if outcome=='separable':
             for i in indexes:paint[i]=family
