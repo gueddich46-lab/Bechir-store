@@ -9,8 +9,13 @@ dest.mkdir(parents=True,exist_ok=True)
 with ZipFile(apk) as z:
     for name in ['large-reader-data.js','interactive-data.js','quran-reading.ttf']:
         (dest/name).write_bytes(z.read('assets/'+name))
+    for folder,numbers in [('pages',[3,4]),('interactive-pages',[3])]:
+        (dest/folder).mkdir(exist_ok=True)
+        for n in numbers:
+            file=f'{folder}/{n:03}.webp'
+            (dest/file).write_bytes(z.read('assets/'+file))
 html=Path('bechir-mushaf-android/scripts/interactive-reader.html').read_text(encoding='utf-8')
-init="""<script>localStorage.setItem('bechirMushafReaderMode','large');localStorage.setItem('bechirMushafPage','3');localStorage.removeItem('bechirMushafTajweedVisible');sessionStorage.setItem('bechirMushafIntroSeen','1');</script>"""
+init="""<script>localStorage.setItem('bechirMushafReaderMode','large');localStorage.setItem('bechirMushafPage','3');localStorage.removeItem('bechirMushafTajweedVisible');localStorage.removeItem('bechirMushafOriginalZoom');sessionStorage.setItem('bechirMushafIntroSeen','1');</script>"""
 html=html.replace('<script src="interactive-data.js">',init+'<script src="interactive-data.js">',1)
 # Do not contact external QR/audio hosts in this UI check.
 html=re.sub(r'src="https://api[.]qrserver[.]com/[^"]+"','src=""',html)
@@ -41,6 +46,38 @@ test="""<script>
   document.getElementById('tajweedToggle').click();
   check(getComputedStyle(again).color===orig,'Switch restores original color');
   check(localStorage.getItem('bechirMushafTajweedVisible')==='1','Preference on stored');
+  document.getElementById('legendClose').click();
+  const modes=document.getElementById('mode'),img=document.getElementById('pageImage'),view=document.getElementById('viewer');
+  const choose=m=>{modes.value=m;modes.dispatchEvent(new Event('change'))};
+  const settle=async()=>{await img.decode();await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame)};
+  choose('originalLarge');await settle();
+  check(img.getAttribute('src')==='pages/003.webp'&&img.dataset.ready==='1','Original scan source, not substitute');
+  check(view.classList.contains('originalMagnified')&&getComputedStyle(view).direction==='rtl','Dedicated RTL original mode');
+  check(img.naturalWidth===600&&img.naturalHeight===933,'Original dimensions');
+  const r=img.getBoundingClientRect(),v=view.getBoundingClientRect();
+  check(r.width>view.clientWidth*1.4,'Original magnification default 150 percent');
+  check(Math.abs(r.height/r.width-933/600)<0.01,'No cropping or distortion');
+  check(getComputedStyle(img).filter==='none','No recoloring filter');
+  check(view.scrollWidth>view.clientWidth&&view.scrollHeight>view.clientHeight,'Both directions accessible');
+  check(Math.abs(r.right-v.right)<4,'Start at right edge');
+  view.scrollLeft=-100000;view.scrollTop=100000;
+  check(view.scrollLeft<0&&view.scrollTop>0,'Can reach other side and lower part');
+  document.getElementById('zoomIn').click();
+  check(localStorage.getItem('bechirMushafOriginalZoom')==='1.75','Dedicated zoom stored');
+  document.getElementById('next').click();await settle();
+  check(img.getAttribute('src')==='pages/004.webp'&&Math.abs(view.scrollLeft)<1&&view.scrollTop===0,'Next page retains zoom, starts at top right');
+  check(document.getElementById('zoomLabel').textContent==='175%','Next page retains magnification');
+  document.getElementById('prev').click();await settle();
+  img.click();
+  check(document.getElementById('ayahPanel').style.display==='block','Original image still opens verse selection');
+  check(!document.getElementById('audio').getAttribute('src'),'No guessed automatic verse playback');
+  document.getElementById('closeAyah').click();
+  choose('large');
+  check(!view.classList.contains('originalMagnified')&&document.querySelector('.bigVerse .tajweed'),'Existing large text mode remains available');
+  choose('interactive');await settle();
+  check(img.getAttribute('src')==='interactive-pages/003.webp','Existing interactive mode unchanged');
+  choose('originalLarge');await settle();
+  check(document.getElementById('zoomLabel').textContent==='175%','Magnification preference restored');
   document.body.dataset.reviewTest='PASS';
  }catch(e){document.body.dataset.reviewTest='FAIL';document.body.dataset.reviewError=e.message;}
 })();
