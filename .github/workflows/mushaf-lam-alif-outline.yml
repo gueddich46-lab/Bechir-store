@@ -71,12 +71,40 @@ jobs:
               return row
           names=['uni06440671','uni06440627.fina']
           rows=[describe(n) for n in names]
+          # Test two explicit paint priorities. No new contour is drawn by hand.
+          # The monochrome union must equal the original outline exactly.
+          split_proofs=[]
+          for name in names:
+              g=glyf[name];assert g.isComposite()
+              pieces=[c.getComponentInfo() for c in g.components]
+              expected=('_alefar.fina.postLamIni','_wasla','_lamar.init.preAlef') if name=='uni06440671' else ('_alefar.fina.postLamMed','_lamar.medi.preAlef')
+              assert tuple(n for n,t in pieces)==expected
+              assert all(tuple(t[:4])==(1,0,0,1) for n,t in pieces)
+              original=path(outline(name))
+              flattened=[command for n,t in pieces for command in outline(n,t)]
+              assert flattened==outline(name)
+              shapes=[path(outline(n,t)) for n,t in pieces]
+              alef=shapes[0]
+              if len(shapes)==3:alef=pathops.op(alef,shapes[1],pathops.PathOp.UNION)
+              lam=shapes[-1]
+              union=pathops.op(alef,lam,pathops.PathOp.UNION)
+              exact=not list(pathops.op(union,original,pathops.PathOp.XOR).contours)
+              overlap=pathops.op(alef,lam,pathops.PathOp.INTERSECTION)
+              variants=[]
+              for priority in ('lam','alef'):
+                  a=alef if priority=='alef' else pathops.op(alef,lam,pathops.PathOp.DIFFERENCE)
+                  l=lam if priority=='lam' else pathops.op(lam,alef,pathops.PathOp.DIFFERENCE)
+                  no_overlap=not list(pathops.op(a,l,pathops.PathOp.INTERSECTION).contours)
+                  same_ink=not list(pathops.op(pathops.op(a,l,pathops.PathOp.UNION),original,pathops.PathOp.XOR).contours)
+                  variants.append({'priority':priority,'non_empty':bool(list(a.contours)) and bool(list(l.contours)),'disjoint':no_overlap,'exact_original_ink':same_ink})
+              split_proofs.append({'glyph':name,'source_component_names':list(expected),'flattened_exact':True,'union_exact':exact,'overlap_contours':len(list(overlap.contours)),'variants':variants})
           # List possible font-internal lam/alif pieces, without assuming they are interchangeable.
           relevant=[n for n in tt.getGlyphOrder() if ('06440671' in n or '06440627' in n)]
-          row={'font_sha256':digest,'reviewApproved':False,'glyphs':rows,'related_glyph_names':relevant,
+          row={'font_sha256':digest,'reviewApproved':False,'glyphs':rows,'split_proofs':split_proofs,'related_glyph_names':relevant,
                'nominal':{hex(c):cmap.get(c) for c in [0x644,0x627,0x671]}}
           Path('audit/lam-alif-outline.json').write_text(json.dumps(row,indent=2)+'\n')
           print(json.dumps(row,indent=2))
+          print('SPLIT_PROOF',json.dumps(split_proofs))
           PY
       - uses: actions/upload-artifact@v4
         if: always()
