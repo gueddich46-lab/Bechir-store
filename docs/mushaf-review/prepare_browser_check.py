@@ -49,8 +49,8 @@ test="""<script>
   document.getElementById('legendClose').click();
   const modes=document.getElementById('mode'),img=document.getElementById('pageImage'),view=document.getElementById('viewer');
   const choose=m=>{modes.value=m;modes.dispatchEvent(new Event('change'))};
-  const settle=async()=>{await img.decode();await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame)};
-  choose('originalLarge');await settle();
+  const settle=async()=>{await img.decode();await new Promise(r=>setTimeout(r,50));};
+  document.body.dataset.reviewStage='load-original-page';choose('originalLarge');await settle();
   check(img.getAttribute('src')==='pages/003.webp'&&img.dataset.ready==='1','Original scan source, not substitute');
   check(view.classList.contains('originalMagnified')&&getComputedStyle(view).direction==='rtl','Dedicated RTL original mode');
   check(img.naturalWidth===600&&img.naturalHeight===933,'Original dimensions');
@@ -62,9 +62,9 @@ test="""<script>
   check(Math.abs(r.right-v.right)<4,'Start at right edge');
   view.scrollLeft=-100000;view.scrollTop=100000;
   check(view.scrollLeft<0&&view.scrollTop>0,'Can reach other side and lower part');
-  document.getElementById('zoomIn').click();
+  document.body.dataset.reviewStage='scroll-and-zoom';document.getElementById('zoomIn').click();
   check(localStorage.getItem('bechirMushafOriginalZoom')==='1.75','Dedicated zoom stored');
-  document.getElementById('next').click();await settle();
+  document.body.dataset.reviewStage='original-page-navigation';document.getElementById('next').click();await settle();
   check(img.getAttribute('src')==='pages/004.webp'&&Math.abs(view.scrollLeft)<1&&view.scrollTop===0,'Next page retains zoom, starts at top right');
   check(document.getElementById('zoomLabel').textContent==='175%','Next page retains magnification');
   document.getElementById('prev').click();await settle();
@@ -72,7 +72,7 @@ test="""<script>
   check(document.getElementById('ayahPanel').style.display==='block','Original image still opens verse selection');
   check(!document.getElementById('audio').getAttribute('src'),'No guessed automatic verse playback');
   document.getElementById('closeAyah').click();
-  choose('large');
+  document.body.dataset.reviewStage='switch-reading-modes';choose('large');
   check(!view.classList.contains('originalMagnified')&&document.querySelector('.bigVerse .tajweed'),'Existing large text mode remains available');
   choose('interactive');await settle();
   check(img.getAttribute('src')==='interactive-pages/003.webp','Existing interactive mode unchanged');

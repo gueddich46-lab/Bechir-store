@@ -72,13 +72,34 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           curl --fail --retry 5 --retry-connrefused http://127.0.0.1:8765/ -o /dev/null
-          timeout 60s google-chrome --headless --no-sandbox --disable-gpu --disable-background-networking --no-first-run --window-size=390,844 --user-data-dir="$RUNNER_TEMP/chrome-review" --virtual-time-budget=10000 --dump-dom http://127.0.0.1:8765/ > "$RUNNER_TEMP/browser-result.html" 2>"$RUNNER_TEMP/browser.log"
-          if ! grep -q 'data-review-test="PASS"' "$RUNNER_TEMP/browser-result.html"; then
-            grep -o 'data-review-error="[^"]*"' "$RUNNER_TEMP/browser-result.html" || true
-            echo "::error::Browser review did not pass"
-            exit 1
-          fi
-          echo "Browser: color toggle, text markup, verse number, storage and page navigation passed." | tee review-report/browser-check.txt
+          google-chrome --headless --no-sandbox --disable-gpu --disable-background-networking --no-first-run --window-size=390,844 --user-data-dir="$RUNNER_TEMP/chrome-review" --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 http://127.0.0.1:8765/ > "$RUNNER_TEMP/browser.log" 2>&1 &
+          chrome=$!
+          trap 'kill "$chrome" "$server" 2>/dev/null || true' EXIT
+          timeout 65s node --input-type=module <<'JS' | tee review-report/browser-check.txt
+          const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+          let target;
+          for(let i=0;i<50;i++){
+            try{const list=await(await fetch('http://127.0.0.1:9222/json/list')).json();target=list.find(x=>x.type==='page'&&x.url.startsWith('http://127.0.0.1:8765/'));if(target)break}catch{}
+            await sleep(200);
+          }
+          if(!target)throw Error('Chrome test page not found');
+          const ws=new WebSocket(target.webSocketDebuggerUrl);
+          await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true});});
+          let id=0;
+          const pending=new Map();
+          ws.addEventListener('message',e=>{const m=JSON.parse(e.data);const cb=pending.get(m.id);if(cb){pending.delete(m.id);cb(m);}});
+          const evaluate=()=>new Promise((resolve,reject)=>{const key=++id;const t=setTimeout(()=>{pending.delete(key);reject(Error('Evaluation timeout'))},3000);pending.set(key,m=>{clearTimeout(t);if(m.error)reject(Error(m.error.message));else resolve(m.result?.result?.value)});ws.send(JSON.stringify({id:key,method:'Runtime.evaluate',params:{expression:'JSON.stringify({result:document.body?.dataset.reviewTest||"",stage:document.body?.dataset.reviewStage||"",error:document.body?.dataset.reviewError||""})',returnByValue:true}}));});
+          let state={};
+          try{
+            for(let i=0;i<100;i++){
+              try{state=JSON.parse(await evaluate()||'{}')}catch{}
+              if(state.result==='PASS'){console.log('Browser: existing text and color controls, original scan magnification, no distortion, scrolling, page navigation, and mode persistence passed.');break}
+              if(state.result==='FAIL')throw Error('Browser review failed: '+JSON.stringify(state));
+              await sleep(300);
+            }
+            if(state.result!=='PASS')throw Error('Browser review timed out: '+JSON.stringify(state));
+          }finally{ws.close()}
+          JS
       - name: Upload only non-content technical reports
         uses: actions/upload-artifact@v4
         with:
