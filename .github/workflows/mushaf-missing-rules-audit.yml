@@ -1,0 +1,129 @@
+name: Mushaf missing Tajweed rule audit (review only)
+on:
+  push:
+    branches: [mushaf-v1.4-tajweed-review]
+    paths: ['.github/workflows/mushaf-missing-rules-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Obtain exact previously verified APK and pinned engine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FP: ${{ secrets.MUSHAF_SIGNER_SHA256 }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mushaf13" "$RUNNER_TEMP/tajweed" audit
+          gh run download 50520492116 -R "$GITHUB_REPOSITORY" -n BECHIR-MUSHAF-1.3.0-SIGNED -D "$RUNNER_TEMP/mushaf13"
+          (cd "$RUNNER_TEMP/mushaf13" && sha256sum -c SHA256.txt)
+          APK="$RUNNER_TEMP/mushaf13/BECHIR-MUSHAF-1.3.0-SIGNED.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" > "$RUNNER_TEMP/signer.txt"
+          actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/signer.txt")
+          [[ "$FP" =~ ^[0-9a-fA-F]{64}$ ]]
+          test "${actual,,}" = "${FP,,}"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.bechir.mushaf' versionCode='4' versionName='1.3.0'"
+          curl --fail --location --retry 3 'https://codeload.github.com/quran-ws/quran-tajweed/tar.gz/18efc6e299a54d3ac36ec293f09dab634b3a4719' | tar xz --strip-components=1 -C "$RUNNER_TEMP/tajweed"
+          python3 - "$APK" "$RUNNER_TEMP/tajweed/base.json" <<'PY'
+          import sys,json
+          from zipfile import ZipFile
+          with ZipFile(sys.argv[1]) as z:
+              s=z.read('assets/large-reader-data.js').decode().strip()
+              assert s.startswith('window.MUSHAF_LARGE=') and s.endswith(';')
+              data=json.loads(s[len('window.MUSHAF_LARGE='):-1])
+              assert len(data['verses'])==6236 and data['source']=='18efc6e299a54d3ac36ec293f09dab634b3a4719'
+              with open(sys.argv[2],'w') as f:json.dump(data,f)
+          PY
+          cp docs/mushaf-review/dar_pdf_color_observations.json "$RUNNER_TEMP/tajweed/observations.json"
+          cd "$RUNNER_TEMP/tajweed"
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm --filter @quran.ws/tajweed build
+      - name: Compare all verses and the selected printed observations
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/tajweed"
+          node --input-type=module <<'JS' | tee "$GITHUB_WORKSPACE/audit/summary.txt"
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {Tajweed,toHtml,assertEdition,unpack} from './packages/core/dist/index.js';
+          const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          const corpus=read('packages/rules/rules.json'), scheme=read('packages/schemes/dar-al-maarifa.json');
+          const edition=read('editions/hafs-quran-text.json'), base=read('base.json'), obs=read('observations.json');
+          const rules=new Map(corpus.rules.map(r=>[r.id,r]));
+          const eligible=r=>r.status==='stable'&&!r.needsReview&&!(r.disputed&&!r.disputed.resolved_by);
+          const engine=new Tajweed(corpus);
+          const count=(o,k,n=1)=>o[k]=(o[k]||0)+n;
+          const decode=s=>s.replace(/&(?:amp|lt|gt|quot);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"'}[x]));
+          function trace(html,plain){
+            const chars=[],colors=[],ids=[];let attr=null;
+            for(const t of html.split(/(<[^>]+>)/u)){
+              if(!t)continue;
+              if(t.startsWith('<span ')){
+                assert.equal(attr,null);
+                attr={color:t.match(/style="color:(#[0-9a-f]{6})"/i)?.[1].toLowerCase(),id:t.match(/data-rule="([^"]+)"/)?.[1]};
+                assert(attr.color&&rules.has(attr.id));
+              }else if(t==='</span>'){assert(attr);attr=null;}
+              else{assert(!t.startsWith('<'));for(const c of decode(t)){if(c==='\u200d')continue;chars.push(c);colors.push(attr?.color||null);ids.push(attr?.id||null);}}
+            }
+            assert.equal(attr,null);assert.equal(chars.join(''),plain);return {colors,ids};
+          }
+          const result={reviewApproved:false,engineRevision:base.source,verses:0,baselineColored:0,stableRegeneratedColored:0,fullColored:0,baselineReproductionDifferences:0,newTargets:0,changedTargets:0,removedTargets:0,affectedVerses:0,excludedRawByRule:{},changesByRule:{},samples:[],sampleSummary:{},sourceAnnotationDigestMatches:false};
+          const packed=read('packages/annotations/uthmani-hafs.json');
+          try {await assertEdition(edition,packed.edition.sha256);result.sourceAnnotationDigestMatches=true;} catch(e){result.sourceAnnotationDigestMatches=false;result.annotationNote=String(e);}
+          // Analyze the exact source text rather than applying offsets from a possibly different edition.
+          assert.equal(Object.keys(edition.ayahs).length,6236);
+          for(const [ref,[plain,oldHtml]] of Object.entries(base.verses)){
+            assert.equal(plain,edition.ayahs[ref],ref);
+            const original=trace(oldHtml,plain), all=engine.analyze(plain), stable=all.filter(s=>eligible(rules.get(s.ruleId)));
+            const same=trace(toHtml(plain,stable,corpus,{scheme}),plain);
+            const full=trace(toHtml(plain,all,corpus,{scheme}),plain);
+            for(const s of all)if(!eligible(rules.get(s.ruleId)))count(result.excludedRawByRule,s.ruleId);
+            result.verses++;
+            let affected=false;
+            for(let i=0;i<original.colors.length;i++){
+              const a=original.colors[i], b=full.colors[i], c=same.colors[i];
+              if(a)result.baselineColored++;if(b)result.fullColored++;if(c)result.stableRegeneratedColored++;
+              if(a!==c)result.baselineReproductionDifferences++;
+              if(a===b)continue;
+              affected=true;
+              const type=!a?'new':!b?'removed':'changed';
+              if(type==='new')result.newTargets++;else if(type==='removed')result.removedTargets++;else result.changedTargets++;
+              const id=full.ids[i]||original.ids[i];const rule=rules.get(id);
+              const row=result.changesByRule[id]??={status:rule.status,needsReview:!!rule.needsReview,openDispute:!!(rule.disputed&&!rule.disputed.resolved_by),new:0,removed:0,changed:0};
+              row[type]++;
+            }
+            if(affected)result.affectedVerses++;
+            const words=[...plain.matchAll(/\S+/gu)];
+            for(const [word,target,family,occ=1] of obs.verses[ref]||[]){
+              const found=words.filter(w=>w[0]===word);assert.equal(found.length,1,ref+' '+word);
+              const offsets=[...word].map((c,i)=>c===target?i:-1).filter(i=>i>=0);assert(offsets.length>=occ);
+              const i=[...plain.slice(0,found[0].index)].length+offsets[occ-1], expected=obs.palette[family];
+              const oldMatch=original.colors[i]===expected,newMatch=full.colors[i]===expected;
+              const outcome=oldMatch?(newMatch?'retained_match':'lost_match'):(newMatch?'new_match':'still_missing_or_different');
+              count(result.sampleSummary,outcome);
+              result.samples.push({ref,offset:i,target:'U+'+target.codePointAt(0).toString(16),family,expected,oldColor:original.colors[i],newColor:full.colors[i],oldRule:original.ids[i],newRule:full.ids[i],outcome});
+            }
+          }
+          assert.equal(result.verses,6236);assert.equal(result.baselineColored,64905);
+          assert.equal(result.samples.length,62);
+          result.excludedRawCount=Object.values(result.excludedRawByRule).reduce((a,b)=>a+b,0);
+          fs.writeFileSync(process.env.GITHUB_WORKSPACE+'/audit/missing-rules-report.json',JSON.stringify(result,null,2)+'\n');
+          console.log(JSON.stringify({...result,samples:undefined,changesByRule:undefined,excludedRawByRule:undefined},null,2));
+          console.log('Review only: no rules enabled, no APK built, no publication.');
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MUSHAF-MISSING-RULES-AUDIT-NOT-FOR-RELEASE
+          path: audit/
+          if-no-files-found: error
+          retention-days: 14
