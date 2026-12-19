@@ -63,6 +63,41 @@ def groups(word):
     if not starts or starts[0]!=0 or any(c<0 or c>=len(word) for c in starts):return 'ambiguous_cluster',()
     return 'ok',tuple((start,end,tuple(r[0] for r in detailed if r[1]==start)) for start,end in zip(starts,starts[1:]+[len(word)]))
 
+def identify_reordered(word,attrs,start,end,glyph_ids):
+    # The audit found precisely two single-mark cases where the interval
+    # also contains an uncolored alif. HarfBuzz may reorder alif's glyph
+    # into a different cluster. Prove both marks and alifs independently.
+    if word[start:end] not in ('\u08f0ا','\u06e2ا') or len(glyph_ids)!=1:return None
+    char=word[start];name=names[glyph_ids[0]]
+    if name!=cmap.get(ord(char)) or classes.get(name)!=3:return None
+    if not attrs[start][0] or attrs[start+1][0] or word.count(char)!=1:return None
+    rows=shape(word,hb.BufferClusterLevel.CHARACTERS)
+    ids=[g for g,c,*_ in rows]
+    if ids.count(glyph_ids[0])!=1:return None
+    alif_nominal=cmap.get(0x627)
+    if not alif_nominal:return None
+    alif_glyphs=[g for g in ids if names[g]==alif_nominal or names[g].startswith(alif_nominal+'.')]
+    positions=[i for i,c in enumerate(word) if c=='ا']
+    if len(alif_glyphs)!=len(positions) or any(attrs[i][0] for i in positions):return None
+    if any(classes.get(names[g],0)!=1 for g in alif_glyphs):return None
+    # Exact mark identity; all alifs in the word are independently drawn
+    # and uncolored, so no arbitrary cluster-to-letter assignment is needed.
+    return {'mark_glyph_id':glyph_ids[0],'mark_glyph_name':name,
+            'mark_source_offset':start,'independent_alif_glyph_names':[names[g] for g in alif_glyphs],
+            'all_alifs_uncolored':True}
+def component_inventory():
+    result={}
+    for name in ('uni064F06E2','uni065006ED','uni064E06E2'):
+        if name not in names:continue
+        row={'gdef_class':classes.get(name,0),'outline_table':'glyf' if 'glyf' in tt else 'other'}
+        if 'glyf' in tt:
+            glyph=tt['glyf'][name]
+            row['is_composite']=glyph.isComposite()
+            if glyph.isComposite():
+                row['components']=[{'name':c.getComponentInfo()[0],'transform':c.getComponentInfo()[1]} for c in glyph.components]
+        result[name]=row
+    return result
+
 def identify_mixed(word,attrs,start,end,glyph_ids):
     """Conservative 1-to-1 identity proof for this exact pinned font.
     Nominal/derived OpenType glyph names must be anchored to the cmap,
@@ -119,7 +154,12 @@ for ref,(plain,markup) in data['verses'].items():
                           'codepoints':[f'U+{ord(c):04X}' for c in word[start:end]],
                           'glyph_names':[names[g] for g in glyph_ids],
                           'source_colors':[c or None for c,r in attrs[start:end]]}
-                    if proof is not None:
+                    reorder=identify_reordered(word,attrs,start,end,glyph_ids) if proof is None else None
+                    if reorder is not None:
+                        result='mixed_cluster_reordered_mark'
+                        item['reordered_mark_proof']=reorder
+                        recovered.append(item)
+                    elif proof is not None:
                         result='mixed_cluster_identified'
                         item['glyph_assignment']=[dict(proof[i],ayah_offset=m.start()+i) for i in range(start,end)]
                         recovered.append(item)
@@ -127,7 +167,7 @@ for ref,(plain,markup) in data['verses'].items():
                 for i in range(start,end):
                     if attrs[i][0]:flags[i]=result
         assert len(flags)==sum(bool(c) for c,r in attrs)
-        if all(k in ('cluster_uniform','mixed_cluster_identified') for k in flags.values()):tot['fully_separable_colored_words']+=1
+        if all(k in ('cluster_uniform','mixed_cluster_identified','mixed_cluster_reordered_mark') for k in flags.values()):tot['fully_separable_colored_words']+=1
         else:tot['unresolved_colored_words']+=1;partial=True
         for i,result in flags.items():
             color,rule=attrs[i]
@@ -140,16 +180,17 @@ for ref,(plain,markup) in data['verses'].items():
     if has_color:ayah_flags['contains_unresolved_cluster' if partial else 'all_existing_targets_cluster_uniform']+=1
 assert tot['ayahs']==6236
 assert tot['colored_codepoints']==64905 and tot['cluster_uniform']==64422 and tot['baseline_mixed_targets']==483
-assert tot['mixed_cluster_identified']+tot['mixed_color_cluster']==483
-assert tot['colored_codepoints']==sum(v for k,v in tot.items() if k in ('cluster_uniform','mixed_cluster_identified','mixed_color_cluster','ambiguous_cluster','missing_glyph','shaping_changed'))
+assert tot['mixed_cluster_identified']+tot['mixed_cluster_reordered_mark']+tot['mixed_color_cluster']==483
+assert tot['colored_codepoints']==sum(v for k,v in tot.items() if k in ('cluster_uniform','mixed_cluster_identified','mixed_cluster_reordered_mark','mixed_color_cluster','ambiguous_cluster','missing_glyph','shaping_changed'))
 report={'status':'technical_review_only','font_sha256':sha256(fontbytes).hexdigest(),'existing_source_revision':data['source'],
         'counts':dict(tot),'ayahs':dict(ayah_flags),'by_color':{k:dict(v) for k,v in by_color.items()},
         'by_rule':{k:dict(v) for k,v in by_rule.items()},'by_surah':{k:dict(v) for k,v in surahs.items()},
         'unresolved_examples':dict(examples),'mixed_cluster_patterns':[{'codepoints':k[0],'glyph_names':k[1],'identified':k[2],'occurrences':v} for k,v in mixed_patterns.most_common()],
-        'identified_mixed_clusters':recovered,'unresolved_mixed_clusters':unresolved,'approved_for_production':False,
+        'font_composite_inventory':component_inventory(),'identified_mixed_clusters':recovered,'unresolved_mixed_clusters':unresolved,'approved_for_production':False,
         'limitations':['Only the existing stable-rendered subset is audited, not missing Tajweed rules.',
         'Uniform or identified cluster does not certify the correct Tajweed target or the source PDF color.',
         'Identified mixed clusters require visual validation of the glyph assignment before integration.',
         'No PDF images, Quran text, or rendered glyphs are output by this audit.']}
 out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+print('Font composite inventory:',json.dumps(report['font_composite_inventory'],ensure_ascii=False))
 print('Full Quran glyph feasibility:',json.dumps({'counts':report['counts'],'ayahs':report['ayahs'],'by_color':report['by_color']},ensure_ascii=False))
