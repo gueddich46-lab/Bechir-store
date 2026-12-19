@@ -1,0 +1,398 @@
+{
+  "source": {
+    "title": "مصحف التجويد الملون — دار المعرفة",
+    "pdf_sha256": "af68e20caa6282d0e2af2c05f5fd821c618be344eb1b6ab70efd5c9c1b9406d6",
+    "pdf_pages": 685,
+    "legend_pdf_page": 5,
+    "example_pdf_page": 8,
+    "pages": [
+      {
+        "pdf_page": 10,
+        "mushaf_page": 1,
+        "image_sha256": "9bc58941dc229eee361e3d2a64876fc348b71e085261862e68dd25aaf5b04ae2"
+      },
+      {
+        "pdf_page": 613,
+        "mushaf_page": 604,
+        "image_sha256": "75b3478ef1841ab19e01b07e07560f2442edfd1233501f496d1dd1081e51f838"
+      }
+    ]
+  },
+  "status": "selected visible ink observations only; not exhaustive; no independently certified recitation rules",
+  "reviewApproved": false,
+  "notes": [
+    "PDF is raster-only. User selected this Dar al-Maarifa edition as the color reference, distinct from the other scanned edition in the APK.",
+    "No PDF image or scan is copied to GitHub. Colors are logical palette families, not measured printed RGB.",
+    "Final-ayah madd and qalqalah samples represent printed waqf notation. Unlisted glyphs are NOT evidence of absence of a rule.",
+    "Only clearly identifiable positive color observations included. Marks and ambiguous gray letters require further review."
+  ],
+  "palette": {
+    "raa": "#264f86",
+    "madd2": "#e8b830",
+    "maddJaiz": "#ff7a1a",
+    "maddLazim": "#9a1040",
+    "silent": "#a5a3a4",
+    "qalqalah": "#12a8f0",
+    "ghunnah": "#5e996e",
+    "maddWajib": "#ff1f3a"
+  },
+  "verses": {
+    "1:1": [
+      [
+        "ٱلرَّحۡمَٰنِ",
+        "ر",
+        "raa"
+      ],
+      [
+        "ٱلرَّحۡمَٰنِ",
+        "ٰ",
+        "madd2"
+      ],
+      [
+        "ٱلرَّحِيمِ",
+        "ر",
+        "raa"
+      ],
+      [
+        "ٱلرَّحِيمِ",
+        "ي",
+        "maddJaiz"
+      ]
+    ],
+    "1:2": [
+      [
+        "رَبِّ",
+        "ر",
+        "raa"
+      ],
+      [
+        "ٱلۡعَٰلَمِينَ",
+        "ٰ",
+        "madd2"
+      ],
+      [
+        "ٱلۡعَٰلَمِينَ",
+        "ي",
+        "maddJaiz"
+      ]
+    ],
+    "1:3": [
+      [
+        "ٱلرَّحۡمَٰنِ",
+        "ر",
+        "raa"
+      ],
+      [
+        "ٱلرَّحۡمَٰنِ",
+        "ٰ",
+        "madd2"
+      ],
+      [
+        "ٱلرَّحِيمِ",
+        "ر",
+        "raa"
+      ],
+      [
+        "ٱلرَّحِيمِ",
+        "ي",
+        "maddJaiz"
+      ]
+    ],
+    "1:4": [
+      [
+        "مَٰلِكِ",
+        "ٰ",
+        "madd2"
+      ],
+      [
+        "ٱلدِّينِ",
+        "ل",
+        "silent"
+      ],
+      [
+        "ٱلدِّينِ",
+        "ي",
+        "maddJaiz"
+      ]
+    ],
+    "1:5": [
+      [
+        "نَسۡتَعِينُ",
+        "ي",
+        "maddJaiz"
+      ]
+    ],
+    "1:6": [
+      [
+        "ٱلصِّرَٰطَ",
+        "ل",
+        "silent"
+      ],
+      [
+        "ٱلصِّرَٰطَ",
+        "ر",
+        "raa"
+      ],
+      [
+        "ٱلصِّرَٰطَ",
+        "ٰ",
+        "madd2"
+      ],
+      [
+        "ٱلۡمُسۡتَقِيمَ",
+        "ي",
+        "maddJaiz"
+      ]
+    ],
+    "1:7": [
+      [
+        "صِرَٰطَ",
+        "ر",
+        "raa"
+      ],
+      [
+        "صِرَٰطَ",
+        "ٰ",
+        "madd2"
+      ],
+      [
+        "ٱلضَّآلِّينَ",
+        "ل",
+        "silent",
+        1
+      ],
+      [
+        "ٱلضَّآلِّينَ",
+        "ا",
+        "maddLazim"
+      ],
+      [
+        "ٱلضَّآلِّينَ",
+        "ٓ",
+        "maddLazim"
+      ],
+      [
+        "ٱلضَّآلِّينَ",
+        "ي",
+        "maddJaiz"
+      ]
+    ],
+    "112:1": [
+      [
+        "أَحَدٌ",
+        "د",
+        "qalqalah"
+      ]
+    ],
+    "112:2": [
+      [
+        "ٱلصَّمَدُ",
+        "د",
+        "qalqalah"
+      ]
+    ],
+    "112:3": [
+      [
+        "يَلِدۡ",
+        "د",
+        "qalqalah"
+      ],
+      [
+        "يَلِدۡ",
+        "ۡ",
+        "qalqalah"
+      ],
+      [
+        "يُولَدۡ",
+        "د",
+        "qalqalah"
+      ],
+      [
+        "يُولَدۡ",
+        "ۡ",
+        "qalqalah"
+      ]
+    ],
+    "112:4": [
+      [
+        "لَّهُۥ",
+        "ۥ",
+        "madd2"
+      ],
+      [
+        "أَحَدُۢ",
+        "د",
+        "qalqalah"
+      ]
+    ],
+    "113:1": [
+      [
+        "بِرَبِّ",
+        "ر",
+        "raa"
+      ],
+      [
+        "ٱلۡفَلَقِ",
+        "ق",
+        "qalqalah"
+      ]
+    ],
+    "113:2": [
+      [
+        "مِن",
+        "ن",
+        "ghunnah"
+      ],
+      [
+        "خَلَقَ",
+        "ق",
+        "qalqalah"
+      ]
+    ],
+    "113:3": [
+      [
+        "وَمِن",
+        "ن",
+        "ghunnah"
+      ],
+      [
+        "وَقَبَ",
+        "ب",
+        "qalqalah"
+      ]
+    ],
+    "113:4": [
+      [
+        "وَمِن",
+        "ن",
+        "ghunnah"
+      ],
+      [
+        "ٱلنَّفَّٰثَٰتِ",
+        "ن",
+        "ghunnah"
+      ],
+      [
+        "ٱلنَّفَّٰثَٰتِ",
+        "ٰ",
+        "madd2",
+        1
+      ],
+      [
+        "ٱلنَّفَّٰثَٰتِ",
+        "ٰ",
+        "madd2",
+        2
+      ],
+      [
+        "ٱلۡعُقَدِ",
+        "د",
+        "qalqalah"
+      ]
+    ],
+    "113:5": [
+      [
+        "وَمِن",
+        "ن",
+        "ghunnah"
+      ],
+      [
+        "حَسَدَ",
+        "د",
+        "qalqalah"
+      ]
+    ],
+    "114:1": [
+      [
+        "بِرَبِّ",
+        "ر",
+        "raa"
+      ],
+      [
+        "ٱلنَّاسِ",
+        "ن",
+        "ghunnah"
+      ],
+      [
+        "ٱلنَّاسِ",
+        "ا",
+        "maddJaiz"
+      ]
+    ],
+    "114:2": [
+      [
+        "ٱلنَّاسِ",
+        "ن",
+        "ghunnah"
+      ],
+      [
+        "ٱلنَّاسِ",
+        "ا",
+        "maddJaiz"
+      ]
+    ],
+    "114:3": [
+      [
+        "إِلَٰهِ",
+        "ٰ",
+        "madd2"
+      ],
+      [
+        "ٱلنَّاسِ",
+        "ن",
+        "ghunnah"
+      ],
+      [
+        "ٱلنَّاسِ",
+        "ا",
+        "maddJaiz"
+      ]
+    ],
+    "114:4": [
+      [
+        "مِن",
+        "ن",
+        "ghunnah"
+      ],
+      [
+        "ٱلۡخَنَّاسِ",
+        "ن",
+        "ghunnah"
+      ],
+      [
+        "ٱلۡخَنَّاسِ",
+        "ا",
+        "maddJaiz"
+      ]
+    ],
+    "114:5": [
+      [
+        "ٱلنَّاسِ",
+        "ن",
+        "ghunnah"
+      ],
+      [
+        "ٱلنَّاسِ",
+        "ا",
+        "maddJaiz"
+      ]
+    ],
+    "114:6": [
+      [
+        "ٱلۡجِنَّةِ",
+        "ن",
+        "ghunnah"
+      ],
+      [
+        "وَٱلنَّاسِ",
+        "ن",
+        "ghunnah"
+      ],
+      [
+        "وَٱلنَّاسِ",
+        "ا",
+        "maddJaiz"
+      ]
+    ]
+  }
+}
