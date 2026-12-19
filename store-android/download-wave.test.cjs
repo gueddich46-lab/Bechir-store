@@ -38,10 +38,17 @@ const {chromium}=require('playwright');
    async function verifyEdge(value){
     assert.equal(await track.getAttribute('aria-valuenow'),String(value));
     assert.equal((await style()).width,value+'%');
-    await page.waitForFunction(v=>{
-     const track=document.querySelector('#transferTrack'),fill=document.querySelector('#transferFill');
-     return track.classList.contains('wave-active')&&Math.abs(fill.getBoundingClientRect().width-track.clientWidth*v/100)<.7;
-    },value);
+    // Keep the production CSP intact: Playwright's waitForFunction uses eval.
+    let settled=false;
+    for(let attempt=0;attempt<60;attempt++){
+     settled=await page.evaluate(v=>{
+      const track=document.querySelector('#transferTrack'),fill=document.querySelector('#transferFill');
+      return track.classList.contains('wave-active')&&Math.abs(fill.getBoundingClientRect().width-track.clientWidth*v/100)<.7;
+     },value);
+     if(settled)break;
+     await new Promise(resolve=>setTimeout(resolve,40));
+    }
+    assert.ok(settled,'progress edge settles at '+value+'%');
     await page.waitForTimeout(80);
     const p=await pixels();
     assert.ok(p.count>0,'wave contains real pixels');
@@ -71,7 +78,7 @@ const {chromium}=require('playwright');
    if(process.env.BECHIR_WAVE_SCREENSHOT&&reducedMotion==='no-preference')await page.locator('#transferPanel').screenshot({path:process.env.BECHIR_WAVE_SCREENSHOT});
    await page.locator('#dialogClose').click();assert.equal(await page.evaluate(()=>waveFrame),0,'no animation outside details');
    await page.goto('http://127.0.0.1:'+server.address().port+'/#app-1');
-   await set('running',35,100);await page.locator('#transferCancel').click();assert.equal(await page.evaluate(()=>window.cancelCount),1);assert.equal(await panel.isVisible(),false);
+   await panel.waitFor();await set('running',35,100);await page.locator('#transferCancel').click();assert.equal(await page.evaluate(()=>window.cancelCount),1);assert.equal(await panel.isVisible(),false);
    assert.deepEqual(errors,[]);await page.close();
   }
   console.log('PASS BECHIR Flow with real UI: rounded edge follows progress; animated and reduced motion; zero and narrow progress; phone/tablet; unknown, paused, ready, failure, cancel, detail close.');
