@@ -1,4 +1,4 @@
-name: Build signed BECHIR Store 2.1.0 candidate (no publication)
+name: Build signed BECHIR Store 2.1.1 candidate (no publication)
 on:
   push:
     branches: [store-download-wave-development]
@@ -48,12 +48,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/previous-store"
-          gh run download 50144759958 -R "$GITHUB_REPOSITORY" -n BECHIR-STORE-V10-APK -D "$RUNNER_TEMP/previous-store"
-          mapfile -t files < <(find "$RUNNER_TEMP/previous-store" -type f -name 'app-release.apk')
+          gh run download 50448858790 -R "$GITHUB_REPOSITORY" -n BECHIR-STORE-2.1.0-SIGNED-CANDIDATE -D "$RUNNER_TEMP/previous-store"
+          mapfile -t files < <(find "$RUNNER_TEMP/previous-store" -type f -name 'BECHIR-STORE-2.1.0.apk')
           test "${#files[@]}" -eq 1
           bt="$ANDROID_HOME/build-tools/35.0.0"
           "$bt/aapt" dump badging "${files[0]}" > "$RUNNER_TEMP/previous-store-badging.txt"
-          grep -q "^package: name='com.bechir.store.test.v94preview' versionCode='12' versionName='2.0.0-platform'" "$RUNNER_TEMP/previous-store-badging.txt"
+          grep -q "^package: name='com.bechir.store.test.v94preview' versionCode='13' versionName='2.1.0'" "$RUNNER_TEMP/previous-store-badging.txt"
           "$bt/apksigner" verify --verbose --print-certs "${files[0]}" > "$RUNNER_TEMP/previous-store-cert.txt"
           test "$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' "$RUNNER_TEMP/previous-store-cert.txt")" -eq 1
           sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/previous-store-cert.txt" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]' > "$RUNNER_TEMP/previous-store-sha256"
@@ -83,14 +83,14 @@ jobs:
           test "$actual" = "$(cat "$RUNNER_TEMP/previous-store-sha256")"
           echo "Permanent Store signing certificate matches the previously signed APK."
           "$bt/aapt" dump badging "$apk" > "$RUNNER_TEMP/store-candidate-badging.txt"
-          grep -q "^package: name='com.bechir.store.test.v94preview' versionCode='13' versionName='2.1.0'" "$RUNNER_TEMP/store-candidate-badging.txt"
+          grep -q "^package: name='com.bechir.store.test.v94preview' versionCode='14' versionName='2.1.1'" "$RUNNER_TEMP/store-candidate-badging.txt"
           if grep -q '^application-debuggable' "$RUNNER_TEMP/store-candidate-badging.txt"; then exit 1; fi
           mkdir -p candidate-output
-          cp "$apk" candidate-output/BECHIR-STORE-2.1.0.apk
-          (cd candidate-output && sha256sum BECHIR-STORE-2.1.0.apk > SHA256.txt)
+          cp "$apk" candidate-output/BECHIR-STORE-2.1.1.apk
+          (cd candidate-output && sha256sum BECHIR-STORE-2.1.1.apk > SHA256.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: BECHIR-STORE-2.1.0-SIGNED-CANDIDATE
+          name: BECHIR-STORE-2.1.1-SIGNED-CANDIDATE
           path: candidate-output/
           if-no-files-found: error
           retention-days: 30

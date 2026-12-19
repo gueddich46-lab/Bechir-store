@@ -8,7 +8,7 @@ const {chromium}=require('playwright');
  const html=fs.readFileSync(path.join(__dirname,'app/src/main/assets/index.html'));
  const server=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html)});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
- const browser=await chromium.launch({headless:true});
+ const browser=await chromium.launch({headless:true,...(process.env.BECHIR_CHROMIUM?{executablePath:process.env.BECHIR_CHROMIUM,args:['--no-sandbox']}:{})});
  try{
   for(const reducedMotion of ['no-preference','reduce']){
    const page=await browser.newPage({viewport:{width:360,height:780},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion});
@@ -24,20 +24,56 @@ const {chromium}=require('playwright');
    await panel.waitFor();
    assert.equal(await track.getAttribute('aria-valuenow'),'37');
    assert.equal(await page.locator('#transferPercent').textContent(),'37%');
-   const style=()=>fill.evaluate(e=>({width:e.style.width,animation:getComputedStyle(e).animationName,wave:getComputedStyle(e,'::after').animationName,mask:getComputedStyle(e,'::after').maskImage,color:getComputedStyle(e,'::after').backgroundColor}));
-   assert.equal((await style()).width,'37%');
-   assert.equal((await style()).wave,reducedMotion==='reduce'?'none':'bechir-wave-flow');
-   assert.notEqual((await style()).mask,'none');
+   const canvas=page.locator('#transferWave');
+   const style=()=>fill.evaluate(e=>({width:e.style.width,animation:getComputedStyle(e).animationName,color:getComputedStyle(e,'::after').backgroundColor}));
    const set=async(state,bytes,total)=>page.evaluate(({state,bytes,total})=>{window.fixture={state,bytes,total,app:{kind:'available'}};refreshTransfers()},{state,bytes,total});
-   await set('running',68,100);assert.equal(await track.getAttribute('aria-valuenow'),'68');assert.equal((await style()).width,'68%');
-   await set('paused',68,100);assert.equal((await style()).wave,'none');assert.equal((await style()).width,'68%');
-   await set('running',5,-1);assert.equal(await track.getAttribute('aria-valuenow'),null);assert.equal(await page.locator('#transferPercent').textContent(),'');
+   // Inspect painted pixels, not merely CSS. The rounded outer tip must
+   // meet the actual progress width without crossing it, on every screen.
+   const pixels=()=>canvas.evaluate(c=>{
+    const {width:w,height:h}=c,bytes=c.getContext('2d').getImageData(0,0,w,h).data;
+    let end=-1,start=w,count=0;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(bytes[(y*w+x)*4+3]>16){end=Math.max(end,x);start=Math.min(start,x);count++}
+    return {end:(end+1)/w,start:start/w,count,data:c.toDataURL()};
+   });
+   async function verifyEdge(value){
+    assert.equal(await track.getAttribute('aria-valuenow'),String(value));
+    assert.equal((await style()).width,value+'%');
+    await page.waitForFunction(v=>{
+     const track=document.querySelector('#transferTrack'),fill=document.querySelector('#transferFill');
+     return track.classList.contains('wave-active')&&Math.abs(fill.getBoundingClientRect().width-track.clientWidth*v/100)<.7;
+    },value);
+    await page.waitForTimeout(80);
+    const p=await pixels();
+    assert.ok(p.count>0,'wave contains real pixels');
+    assert.ok(p.start<.01,'tail starts at track origin');
+    assert.ok(p.end<=value/100+.006&&p.end>=value/100-.012,'rounded head follows real progress: '+p.end+' expected '+value/100);
+    return p;
+   }
+   const first=await verifyEdge(37);
+   await page.waitForTimeout(270);
+   const next=await pixels();
+   if(reducedMotion==='reduce')assert.equal(next.data,first.data,'reduced motion freezes the wave');
+   else assert.notEqual(next.data,first.data,'the rounded wave travels towards its head');
+   await set('running',68,100);const advanced=await verifyEdge(68);assert.ok(advanced.end>first.end);
+   // Slow-down or a retry cannot paint a tip past the new real limit.
+   await set('running',21,100);await verifyEdge(21);
+   await set('running',1,100);await verifyEdge(1);
+   await set('running',0,100);assert.equal(await canvas.isVisible(),false);assert.equal(await page.evaluate(()=>waveFrame),0);
+   await set('running',68,100);await verifyEdge(68);
+   await page.setViewportSize({width:800,height:1100});await verifyEdge(68);
+   await page.setViewportSize({width:360,height:780});await verifyEdge(68);
+   await set('paused',68,100);assert.equal(await canvas.isVisible(),false);assert.equal(await page.evaluate(()=>waveFrame),0);assert.equal((await style()).width,'68%');
+   await set('running',5,-1);assert.equal(await track.getAttribute('aria-valuenow'),null);assert.equal(await page.locator('#transferPercent').textContent(),'');assert.equal(await canvas.isVisible(),false);
    assert.equal((await style()).animation,reducedMotion==='reduce'?'none':'transfer-slide');
-   await set('ready',100,100);assert.equal(await track.getAttribute('aria-valuenow'),'100');assert.equal((await style()).wave,'none');assert.equal((await style()).color,'rgb(29, 153, 103)');assert.equal(await page.locator('#dialogDownload').textContent(),'تثبيت التطبيق');
+   await set('ready',100,100);assert.equal(await track.getAttribute('aria-valuenow'),'100');assert.equal(await canvas.isVisible(),false);assert.equal((await style()).color,'rgb(29, 153, 103)');assert.equal(await page.locator('#dialogDownload').textContent(),'تثبيت التطبيق');
    await set('failed',50,100);assert.equal(await track.isVisible(),false);
+   await set('running',35,100);await verifyEdge(35);
+   if(process.env.BECHIR_WAVE_SCREENSHOT&&reducedMotion==='no-preference')await page.locator('#transferPanel').screenshot({path:process.env.BECHIR_WAVE_SCREENSHOT});
+   await page.locator('#dialogClose').click();assert.equal(await page.evaluate(()=>waveFrame),0,'no animation outside details');
+   await page.goto('http://127.0.0.1:'+server.address().port+'/#app-1');
    await set('running',35,100);await page.locator('#transferCancel').click();assert.equal(await page.evaluate(()=>window.cancelCount),1);assert.equal(await panel.isVisible(),false);
    assert.deepEqual(errors,[]);await page.close();
   }
-  console.log('PASS BECHIR Wave with real UI: exact progress, unknown total, pause, ready, failure, native cancellation, reduced motion.');
+  console.log('PASS BECHIR Flow with real UI: rounded edge follows progress; animated and reduced motion; zero and narrow progress; phone/tablet; unknown, paused, ready, failure, cancel, detail close.');
  }finally{await browser.close();server.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
