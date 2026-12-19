@@ -2,11 +2,12 @@ name: Build Bechir Mushaf APK
 on:
   workflow_dispatch:
   push:
+    branches-ignore: [mushaf-v1.2-official-development]
     paths:
       - 'bechir-mushaf-android/**'
       - '.github/workflows/build-bechir-mushaf.yml'
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -34,14 +35,3 @@ jobs:
         with:
           name: Bechir-Mushaf-APK-test
           path: bechir-mushaf-android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Publish offline APK as GitHub Release asset
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          APK=bechir-mushaf-android/app/build/outputs/apk/debug/app-debug.apk
-          TAG=bechir-mushaf-offline-v1.1
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK#Bechir-Mushaf-offline.apk" --clobber
-          else
-            gh release create "$TAG" "$APK#Bechir-Mushaf-offline.apk" --title "مصحف بشير — نسخة القراءة دون إنترنت 1.1" --notes "نسخة اختبارية تضم صفحات المصحف الـ604 للقراءة دون اتصال. يرجى اختبارها في وضع الطيران."
-          fi

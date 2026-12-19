@@ -1,0 +1,83 @@
+name: Mushaf official candidate (no publication)
+on:
+  push:
+    branches: [mushaf-v1.2-official-development]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check signing configuration
+        env:
+          KEY: ${{ secrets.MUSHAF_KEYSTORE_B64 }}
+          PASS: ${{ secrets.MUSHAF_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.MUSHAF_KEY_PASSWORD }}
+          ALIAS: ${{ secrets.MUSHAF_KEY_ALIAS }}
+          FP: ${{ secrets.MUSHAF_SIGNER_SHA256 }}
+        run: |
+          test -n "$KEY" && test -n "$PASS" && test -n "$KEY_PASS" && test -n "$ALIAS" && [[ "$FP" =~ ^[0-9a-fA-F]{64}$ ]] || { echo "::error::Permanent Mushaf signing secrets are not configured"; exit 1; }
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Syntax and hit-test checks
+        run: node bechir-mushaf-android/scripts/test-interactive.cjs
+      - name: Obtain exact previous APK and preserve original pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/original"
+          gh release download bechir-mushaf-offline-v1.1 -R "$GITHUB_REPOSITORY" -p app-debug.apk -D "$RUNNER_TEMP/original"
+          python3 -m pip install Pillow
+          python3 bechir-mushaf-android/scripts/prepare_candidate.py "$RUNNER_TEMP/original/app-debug.apk"
+          node bechir-mushaf-android/scripts/test-interactive.cjs
+      - name: Render existing approved icon
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin fonts-noto-core
+          mkdir -p bechir-mushaf-android/app/src/main/res/drawable-nodpi
+          rsvg-convert -w 432 -h 432 bechir-mushaf-android/icon-source.svg -o bechir-mushaf-android/app/src/main/res/drawable-nodpi/app_icon.png
+      - name: Build unsigned release
+        working-directory: bechir-mushaf-android
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+      - name: Sign and validate package and certificate
+        env:
+          KEY: ${{ secrets.MUSHAF_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.MUSHAF_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.MUSHAF_KEY_PASSWORD }}
+          ALIAS: ${{ secrets.MUSHAF_KEY_ALIAS }}
+          FP: ${{ secrets.MUSHAF_SIGNER_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          KS="$RUNNER_TEMP/mushaf.p12"
+          trap 'rm -f "$KS"' EXIT
+          printf '%s' "$KEY" | base64 -d > "$KS"
+          unset KEY
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          mkdir -p candidate
+          RAW=bechir-mushaf-android/app/build/outputs/apk/release/app-release-unsigned.apk
+          APK=candidate/BECHIR-MUSHAF-1.2.0-SIGNED.apk
+          "$BT/zipalign" -f -P 16 4 "$RAW" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$ALIAS" --ks-pass env:KS_PASS --key-pass env:KEY_PASS --out "$APK" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --verbose --print-certs "$APK" > candidate/SIGNATURE.txt
+          SIGNER=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' candidate/SIGNATURE.txt | tr '[:upper:]' '[:lower:]')
+          test "$SIGNER" = "${FP,,}"
+          "$BT/aapt" dump badging "$APK" > candidate/PACKAGE.txt
+          grep -F "package: name='com.bechir.mushaf' versionCode='3' versionName='1.2.0'" candidate/PACKAGE.txt
+          "$BT/zipalign" -c -P 16 4 "$APK"
+          (cd candidate && sha256sum *.apk > SHA256.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BECHIR-MUSHAF-1.2.0-SIGNED
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 14

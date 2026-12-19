@@ -1,0 +1,7 @@
+# Mushaf 1.2.0 candidate — do not publish yet
+- Retain the exact 604 original color images from release bechir-mushaf-offline-v1.1, verified by APK and image hashes.
+- Interactive reading uses separately matched Hafs QCF rendered page images and ayah line geometries, pinned at ahmedabdalharith/Quran-Mushaf-Data@efe98319069abf77199bfa2e55a7191f12615bea. Do not project these coordinates onto the original colored images. Both editions use local images; ambiguous hits do not play audio automatically. The manual verse picker remains available.
+- Existing Husary audio downloads remain user-initiated, and local playback is retained.
+- Candidate workflow only uploads a short-lived build artifact, not a release or store catalog edit. Verify copyright/redistribution terms for the scan and rendered data, including upstream third-party notices, before public release.
+- Legacy APK uses a debug certificate. The new permanent keystore is incompatible with that certificate. Do not uninstall or overwrite the legacy installation before preserving bookmarks, current page and any other user data, and confirming migration with the owner. Retain package com.bechir.mushaf.
+- Required manual tests: first/middle/last pages, pages with multiple surahs, pinch/swipe without accidental sound, repeated quick taps, offline downloaded surah, original colored mode, bookmarks and restart persistence. CI geometry validation does not replace these tests.
