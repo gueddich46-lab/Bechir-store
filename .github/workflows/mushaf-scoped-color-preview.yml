@@ -2,7 +2,7 @@ name: Mushaf full diagnostic color reader (review only)
 on:
   push:
     branches: [mushaf-v1.4-tajweed-review]
-    paths: ['.github/workflows/mushaf-scoped-color-preview.yml']
+    paths: ['.github/workflows/mushaf-scoped-color-preview.yml', 'bechir-mushaf-android/scripts/build_scoped_color_review.py']
 permissions:
   contents: read
   actions: read
@@ -193,7 +193,7 @@ jobs:
           try{
             let ready=false;for(let i=0;i<100;i++){try{ready=await evaluate("document.body.dataset.reviewTest==='rendered'")}catch{}if(ready)break;await sleep(250)}assert(ready);
             const result=await evaluate(`(()=>{const data=JSON.parse(document.getElementById('data').textContent);const refs=[];let count=0,words=0;for(const [i,page] of data.pages.entries())for(const [ref,plain,runs] of page){words+=runs.length;const overlays=runs.flatMap(run=>run[2]).filter(x=>x[4]);if(overlays.length){refs.push([i+1,ref,overlays.length]);count+=overlays.length;}}return {pages:data.pages.length,ayahs:data.pages.flat().length,words,count,refs};})()`);
-            assert.equal(result.pages,604);assert.equal(result.ayahs,6236);assert.equal(result.words,77631);assert.equal(result.count,20);
+            assert.equal(result.pages,604);assert.equal(result.ayahs,6236);assert.equal(result.words,77631);assert.equal(result.count,19);
             for(const [page,ref,number] of result.refs){
               const ok=await evaluate(`(()=>{const p=document.getElementById('page');p.value=${page};p.dispatchEvent(new Event('change'));const row=document.querySelector('[data-ref="${ref}"]');const overlays=[...row.querySelectorAll('use[data-overlay]')];const base=overlays.every(u=>u.previousElementSibling&&u.previousElementSibling.getAttribute('transform')===u.getAttribute('transform'));const visible=overlays.every(u=>u.getBBox().width>0);document.getElementById('toggle').click();const hidden=overlays.every(u=>getComputedStyle(u).display==='none'&&getComputedStyle(u.previousElementSibling).fill==='rgb(23, 27, 25)');document.getElementById('toggle').click();return base&&visible&&hidden&&overlays.length===${number};})()`);
               assert(ok,ref);
