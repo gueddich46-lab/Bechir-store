@@ -1,0 +1,47 @@
+name: Audit existing Mushaf 1.1 APK without publication
+on:
+  push:
+    branches: [mushaf-v1.1-readonly-audit]
+    paths: ['.github/workflows/audit-mushaf.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Read exact existing APK
+        run: |
+          set -euo pipefail
+          gh release download bechir-mushaf-offline-v1.1 -R "$GITHUB_REPOSITORY" --pattern app-debug.apk -D audit
+          printf '%s  %s\n' 28284bcadd8ca8fd51d4e98e548c085cb4a20f00bf480e7198bd41667da033a6 audit/app-debug.apk | sha256sum -c -
+          curl --fail --silent --show-error --max-time 60 -o audit/manifest.json https://raw.githubusercontent.com/ahmedabdalharith/Quran-Mushaf-Data/efe98319069abf77199bfa2e55a7191f12615bea/data/images_manifest_tajweed.json
+      - name: Audit identity, exact offline images and bundled features
+        run: |
+          set -euo pipefail
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          if [ ! -x "$bt/aapt" ]; then "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"; fi
+          "$bt/apksigner" verify --print-certs audit/app-debug.apk
+          "$bt/aapt" dump badging audit/app-debug.apk | grep -E '^package:|^application-label:|^application-debuggable'
+          python3 - <<'PY'
+          import zipfile, json, hashlib, re
+          from pathlib import Path
+          manifest=json.loads(Path("audit/manifest.json").read_text())
+          expected={x["page"]:x["sha256"] for x in manifest["images"]}
+          with zipfile.ZipFile("audit/app-debug.apk") as z:
+              names=z.namelist()
+              pages={int(re.search(r"(\d{3})\.webp$",n).group(1)):n for n in names if re.fullmatch(r"assets/pages/\d{3}\.webp",n)}
+              missing=sorted(set(range(1,605))-set(pages))
+              differences=[]
+              invalid=[]
+              for p,name in pages.items():
+                  data=z.read(name)
+                  if data[:4]!=b"RIFF" or data[8:12]!=b"WEBP":invalid.append(p)
+                  if hashlib.sha256(data).hexdigest()!=expected.get(p):differences.append(p)
+              html=z.read("assets/index.html").decode()
+              report={"pages":len(pages),"missing":missing,"invalid_webp":invalid,"manifest_hash_matches":len(pages)-len(differences),"different_pages":differences,"local_page_source": "mushafSource='pages/'" in html,"offline_audio_bridge": "BechirAudio" in html,"bookmark_v2":"bechirMushafBookmarksV2" in html,"pinch_zoom":"pinchZoom" in html,"surah_index":"SURAH_START_PAGES" in html}
+              print("MUSHAF_AUDIT="+json.dumps(report,separators=(",",":")))
+              assert not missing and not invalid
+          PY
