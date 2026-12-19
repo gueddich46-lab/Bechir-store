@@ -1,0 +1,87 @@
+name: Mushaf lam-alif glyph outline review
+on:
+  push:
+    branches: [mushaf-v1.4-tajweed-review]
+    paths: ['.github/workflows/mushaf-lam-alif-outline.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inspect exact approved font outlines without changing font
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FP: ${{ secrets.MUSHAF_SIGNER_SHA256 }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mushaf13" audit
+          gh run download 50520492116 -R "$GITHUB_REPOSITORY" -n BECHIR-MUSHAF-1.3.0-SIGNED -D "$RUNNER_TEMP/mushaf13"
+          (cd "$RUNNER_TEMP/mushaf13" && sha256sum -c SHA256.txt)
+          APK="$RUNNER_TEMP/mushaf13/BECHIR-MUSHAF-1.3.0-SIGNED.apk"
+          actual=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          [[ "$FP" =~ ^[0-9a-fA-F]{64}$ ]]
+          test "${actual,,}" = "${FP,,}"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install 'fonttools==4.55.3' 'skia-pathops==0.9.2'
+          "$RUNNER_TEMP/venv/bin/python" - "$APK" <<'PY'
+          import sys,json
+          from zipfile import ZipFile
+          from io import BytesIO
+          from hashlib import sha256
+          from pathlib import Path
+          from fontTools.ttLib import TTFont
+          from fontTools.pens.recordingPen import DecomposingRecordingPen,replayRecording
+          from fontTools.pens.transformPen import TransformPen
+          from fontTools.pens.boundsPen import BoundsPen
+          from fontTools.pens.svgPathPen import SVGPathPen
+          import pathops
+          with ZipFile(sys.argv[1]) as z:raw=z.read('assets/quran-reading.ttf')
+          digest=sha256(raw).hexdigest()
+          assert digest=='794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3'
+          tt=TTFont(BytesIO(raw));gs=tt.getGlyphSet();glyf=tt['glyf'];cmap=tt.getBestCmap()
+          def outline(name, transform=None):
+              p=DecomposingRecordingPen(gs)
+              gs[name].draw(TransformPen(p, transform) if transform else p)
+              return p.value
+          def path(commands):
+              p=pathops.Path();replayRecording(commands,p.getPen());return p
+          def bounds(name,transform=None):
+              p=BoundsPen(gs);gs[name].draw(TransformPen(p,transform) if transform else p);return p.bounds
+          def describe(name):
+              g=glyf[name]
+              flat=outline(name)
+              components=[]
+              if g.isComposite():
+                  for c in g.components:
+                      n,t=c.getComponentInfo();components.append({'name':n,'transform':list(t),'bounds':bounds(n,t),'child_composite':glyf[n].isComposite()})
+              row={'glyph':name,'composite':g.isComposite(),'components':components,'contour_count':len(list(path(flat).contours)),'bounds':bounds(name)}
+              if len(components)==2:
+                  a,b=components; ap=path(outline(a['name'],a['transform']));bp=path(outline(b['name'],b['transform']))
+                  try:
+                      row['intersection_contours']=len(list(pathops.op(ap,bp,pathops.PathOp.INTERSECTION).contours))
+                      union=pathops.op(ap,bp,pathops.PathOp.UNION)
+                      row['exact_union']=not list(pathops.op(union,path(flat),pathops.PathOp.XOR).contours)
+                  except Exception as e:row['boolean_error']=str(e)
+              return row
+          names=['uni06440671','uni06440627.fina']
+          rows=[describe(n) for n in names]
+          # List possible font-internal lam/alif pieces, without assuming they are interchangeable.
+          relevant=[n for n in tt.getGlyphOrder() if ('06440671' in n or '06440627' in n)]
+          row={'font_sha256':digest,'reviewApproved':False,'glyphs':rows,'related_glyph_names':relevant,
+               'nominal':{hex(c):cmap.get(c) for c in [0x644,0x627,0x671]}}
+          Path('audit/lam-alif-outline.json').write_text(json.dumps(row,indent=2)+'\n')
+          print(json.dumps(row,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MUSHAF-LAM-ALIF-OUTLINE-REVIEW
+          path: audit/
+          if-no-files-found: error
+          retention-days: 14
