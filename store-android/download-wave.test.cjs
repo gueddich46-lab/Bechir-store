@@ -57,10 +57,21 @@ const {chromium}=require('playwright');
     return p;
    }
    const first=await verifyEdge(37);
+   // Detect the anchored zigzag geometry on a long enough track.
+   const geometry=await canvas.evaluate(c=>{
+    const {width:w,height:h}=c,d=c.getContext('2d').getImageData(0,0,w,h).data;
+    const ys=[];
+    for(let x=8;x<Math.floor(w*.34);x+=4){let n=0,s=0;for(let y=0;y<h;y++)if(d[(y*w+x)*4+3]>80){s+=y;n++}if(n)ys.push(s/n)}
+    let turns=0;
+    for(let i=1;i<ys.length-1;i++)if((ys[i]-ys[i-1])*(ys[i+1]-ys[i])<0)turns++;
+    return {height:h,span:Math.max(...ys)-Math.min(...ys),turns};
+   });
+   assert.ok(geometry.span>geometry.height*.40,'clear tall zigzag peaks: '+JSON.stringify(geometry));
+   assert.ok(geometry.turns>=2,'multiple zigzag peaks: '+JSON.stringify(geometry));
    await page.waitForTimeout(270);
    const next=await pixels();
    if(reducedMotion==='reduce')assert.equal(next.data,first.data,'reduced motion freezes the wave');
-   else assert.notEqual(next.data,first.data,'the rounded wave travels towards its head');
+   else assert.notEqual(next.data,first.data,'forward highlight travels within the fixed zigzag');
    await set('running',68,100);const advanced=await verifyEdge(68);assert.ok(advanced.end>first.end);
    // Slow-down or a retry cannot paint a tip past the new real limit.
    await set('running',21,100);await verifyEdge(21);
