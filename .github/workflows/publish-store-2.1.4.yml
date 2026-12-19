@@ -1,0 +1,31 @@
+name: Publish approved BECHIR Store 2.1.4
+on:
+  push:
+    branches: [store-v2.1.4-release]
+    paths: ['.github/workflows/publish-store-2.1.4.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/store-v2.1.4-release'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download exact user-tested signed APK
+        run: |
+          set -euo pipefail
+          gh run download 50507993407 -R "$GITHUB_REPOSITORY" -n BECHIR-STORE-OFFICIAL-2.1.4-APK -D dist
+          cd dist
+          sha256sum -c SHA256.txt
+          printf '%s  %s\n' 65a365cf0511ab713a6fa0e8916842a60994e0da9ae9daed68913080badec39c BECHIR-STORE-OFFICIAL-2.1.4.apk | sha256sum -c -
+      - name: Publish without rebuilding or replacing any release
+        run: |
+          set -euo pipefail
+          if gh release view store-v2.1.4 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite"
+            exit 1
+          fi
+          gh release create store-v2.1.4 dist/BECHIR-STORE-OFFICIAL-2.1.4.apk dist/SHA256.txt -R "$GITHUB_REPOSITORY" --target f3edc7c48da46cf1128596f4d97c1e3e264cf4ec --title "BECHIR STORE 2.1.4 — Official" --notes "Owner-approved signed update. Forward zigzag progress with frozen green completion, removal of the background line, cached APK removal and verified Mushaf identity. Same permanent signing certificate, package, icon and permissions. Published from the exact tested artifact without rebuilding."
