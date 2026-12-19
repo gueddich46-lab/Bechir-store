@@ -1,0 +1,257 @@
+name: Mushaf 21 glyph identity review (no publication)
+on:
+  push:
+    branches: [mushaf-v1.4-tajweed-review]
+    paths: ['.github/workflows/mushaf-21-glyph-proof.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Obtain exact previously verified APK and pinned engine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FP: ${{ secrets.MUSHAF_SIGNER_SHA256 }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mushaf13" "$RUNNER_TEMP/tajweed" audit
+          gh run download 50520492116 -R "$GITHUB_REPOSITORY" -n BECHIR-MUSHAF-1.3.0-SIGNED -D "$RUNNER_TEMP/mushaf13"
+          (cd "$RUNNER_TEMP/mushaf13" && sha256sum -c SHA256.txt)
+          APK="$RUNNER_TEMP/mushaf13/BECHIR-MUSHAF-1.3.0-SIGNED.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" > "$RUNNER_TEMP/signer.txt"
+          actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/signer.txt")
+          [[ "$FP" =~ ^[0-9a-fA-F]{64}$ ]]
+          test "${actual,,}" = "${FP,,}"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.bechir.mushaf' versionCode='4' versionName='1.3.0'"
+          curl --fail --location --retry 3 'https://codeload.github.com/quran-ws/quran-tajweed/tar.gz/18efc6e299a54d3ac36ec293f09dab634b3a4719' | tar xz --strip-components=1 -C "$RUNNER_TEMP/tajweed"
+          python3 - "$APK" "$RUNNER_TEMP/tajweed/base.json" <<'PY'
+          import sys,json
+          from zipfile import ZipFile
+          with ZipFile(sys.argv[1]) as z:
+              s=z.read('assets/large-reader-data.js').decode().strip()
+              assert s.startswith('window.MUSHAF_LARGE=') and s.endswith(';')
+              data=json.loads(s[len('window.MUSHAF_LARGE='):-1])
+              assert len(data['verses'])==6236 and data['source']=='18efc6e299a54d3ac36ec293f09dab634b3a4719'
+              with open(sys.argv[2],'w') as f:json.dump(data,f)
+          PY
+          cp docs/mushaf-review/dar_pdf_color_observations.json "$RUNNER_TEMP/tajweed/observations.json"
+          cd "$RUNNER_TEMP/tajweed"
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm --filter @quran.ws/tajweed build
+      - name: Compare all verses and the selected printed observations
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/tajweed"
+          node --input-type=module <<'JS' | tee "$GITHUB_WORKSPACE/audit/summary.txt"
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {Tajweed,toHtml,assertEdition,unpack} from './packages/core/dist/index.js';
+          const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          const corpus=read('packages/rules/rules.json'), scheme=read('packages/schemes/dar-al-maarifa.json');
+          const edition=read('editions/hafs-quran-text.json'), base=read('base.json'), obs=read('observations.json');
+          const rules=new Map(corpus.rules.map(r=>[r.id,r]));
+          const eligible=r=>r.status==='stable'&&!r.needsReview&&!(r.disputed&&!r.disputed.resolved_by);
+          const engine=new Tajweed(corpus);
+          const open=corpus.rules.filter(r=>r.disputed&&!r.disputed.resolved_by);
+          const disputedRefs=new Map(open.map(r=>[r.id,new Set(r.disputed.occurrences)]));
+          assert(open.length===11);
+          for(const [id,refs] of disputedRefs)for(const ref of refs)assert(ref in edition.ayahs,id+' '+ref);
+          const strict={new:0,changed:0,removed:0,total:0,sampleSummary:{}};
+          const scoped={new:0,changed:0,removed:0,total:0,sampleSummary:{},blockedByRule:{},blockedReferencePairs:0,shura42_2:[]};
+          const matchedPairs=new Map(open.map(r=>[r.id,new Set()]));
+          const candidate={...base,verses:{}};
+          const count=(o,k,n=1)=>o[k]=(o[k]||0)+n;
+          const decode=s=>s.replace(/&(?:amp|lt|gt|quot);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"'}[x]));
+          function trace(html,plain){
+            const chars=[],colors=[],ids=[];let attr=null;
+            for(const t of html.split(/(<[^>]+>)/u)){
+              if(!t)continue;
+              if(t.startsWith('<span ')){
+                assert.equal(attr,null);
+                attr={color:t.match(/style="color:(#[0-9a-f]{6})"/i)?.[1].toLowerCase(),id:t.match(/data-rule="([^"]+)"/)?.[1]};
+                assert(attr.color&&rules.has(attr.id));
+              }else if(t==='</span>'){assert(attr);attr=null;}
+              else{assert(!t.startsWith('<'));for(const c of decode(t)){if(c==='\u200d')continue;chars.push(c);colors.push(attr?.color||null);ids.push(attr?.id||null);}}
+            }
+            assert.equal(attr,null);assert.equal(chars.join(''),plain);return {colors,ids};
+          }
+          const result={reviewApproved:false,engineRevision:base.source,verses:0,baselineColored:0,stableRegeneratedColored:0,fullColored:0,baselineReproductionDifferences:0,newTargets:0,changedTargets:0,removedTargets:0,affectedVerses:0,excludedRawByRule:{},changesByRule:{},samples:[],sampleSummary:{},sourceAnnotationDigestMatches:false};
+          const packed=read('packages/annotations/uthmani-hafs.json');
+          try {await assertEdition(edition,packed.edition.sha256);result.sourceAnnotationDigestMatches=true;} catch(e){result.sourceAnnotationDigestMatches=false;result.annotationNote=String(e);}
+          // Analyze the exact source text rather than applying offsets from a possibly different edition.
+          assert.equal(Object.keys(edition.ayahs).length,6236);
+          for(const [ref,[plain,oldHtml]] of Object.entries(base.verses)){
+            assert.equal(plain,edition.ayahs[ref],ref);
+            const original=trace(oldHtml,plain), all=engine.analyze(plain), stable=all.filter(s=>eligible(rules.get(s.ruleId)));
+            const same=trace(toHtml(plain,stable,corpus,{scheme}),plain);
+            const full=trace(toHtml(plain,all,corpus,{scheme}),plain);
+            const strictSpans=all.filter(s=>!disputedRefs.has(s.ruleId));
+            const scopedSpans=all.filter(s=>{
+              const refs=disputedRefs.get(s.ruleId);
+              if(!refs)return true;
+              if(refs.has(ref)){matchedPairs.get(s.ruleId).add(ref);count(scoped.blockedByRule,s.ruleId);return false;}
+              // The six whole-rule classification objections are kept out entirely.
+              if(s.ruleId.startsWith('mutamathilain-idgham-kamil.')){count(scoped.blockedByRule,s.ruleId);return false;}
+              return true;
+            });
+            const strictTrace=trace(toHtml(plain,strictSpans,corpus,{scheme}),plain);
+            const scopedHtml=toHtml(plain,scopedSpans,corpus,{scheme});
+            const scopedTrace=trace(scopedHtml,plain);
+            candidate.verses[ref]=[plain,scopedHtml];
+            if(ref==='42:2'){
+              assert(!scopedSpans.some(s=>s.ruleId==='qalqalah-kubra.1'||s.ruleId==='madd-lazim-harfi.1'));
+              scoped.shura42_2=scopedTrace.ids.filter(Boolean);
+            }
+            for(const s of all)if(!eligible(rules.get(s.ruleId)))count(result.excludedRawByRule,s.ruleId);
+            result.verses++;
+            let affected=false;
+            for(let i=0;i<original.colors.length;i++){
+              const a=original.colors[i], b=full.colors[i], c=same.colors[i];
+              if(a)result.baselineColored++;if(b)result.fullColored++;if(c)result.stableRegeneratedColored++;
+              if(a!==c)result.baselineReproductionDifferences++;
+              for(const [summary,t] of [[strict,strictTrace],[scoped,scopedTrace]]){
+                const v=t.colors[i];if(v)summary.total++;
+                if(a!==v)summary[!a?'new':!v?'removed':'changed']++;
+              }
+              if(a===b)continue;
+              affected=true;
+              const type=!a?'new':!b?'removed':'changed';
+              if(type==='new')result.newTargets++;else if(type==='removed')result.removedTargets++;else result.changedTargets++;
+              const id=full.ids[i]||original.ids[i];const rule=rules.get(id);
+              const row=result.changesByRule[id]??={status:rule.status,needsReview:!!rule.needsReview,openDispute:!!(rule.disputed&&!rule.disputed.resolved_by),new:0,removed:0,changed:0};
+              row[type]++;
+            }
+            if(affected)result.affectedVerses++;
+            const words=[...plain.matchAll(/\S+/gu)];
+            for(const [word,target,family,occ=1] of obs.verses[ref]||[]){
+              const found=words.filter(w=>w[0]===word);assert.equal(found.length,1,ref+' '+word);
+              const offsets=[...word].map((c,i)=>c===target?i:-1).filter(i=>i>=0);assert(offsets.length>=occ);
+              const i=[...plain.slice(0,found[0].index)].length+offsets[occ-1], expected=obs.palette[family];
+              const oldMatch=original.colors[i]===expected,newMatch=full.colors[i]===expected;
+              const outcome=oldMatch?(newMatch?'retained_match':'lost_match'):(newMatch?'new_match':'still_missing_or_different');
+              count(result.sampleSummary,outcome);
+              for(const [summary,t] of [[strict,strictTrace],[scoped,scopedTrace]]){
+                const match=t.colors[i]===expected;
+                count(summary.sampleSummary,oldMatch?(match?'retained_match':'lost_match'):(match?'new_match':'still_missing_or_different'));
+              }
+              result.samples.push({ref,offset:i,target:'U+'+target.codePointAt(0).toString(16),family,expected,oldColor:original.colors[i],newColor:full.colors[i],oldRule:original.ids[i],newRule:full.ids[i],outcome});
+            }
+          }
+          assert.equal(result.verses,6236);assert.equal(result.baselineColored,64905);
+          assert.equal(result.samples.length,62);
+          result.excludedRawCount=Object.values(result.excludedRawByRule).reduce((a,b)=>a+b,0);
+          scoped.listedReferencePairs=[...disputedRefs.values()].reduce((n,r)=>n+r.size,0);
+          scoped.blockedReferencePairs=[...matchedPairs.values()].reduce((n,r)=>n+r.size,0);
+          scoped.unmatchedReferencePairs=Object.fromEntries([...disputedRefs].map(([id,refs])=>[id,[...refs].filter(ref=>!matchedPairs.get(id).has(ref))]));
+          scoped.policy='Diagnostic only: suppress entire disputed rule within each listed reference, suppress all six classification-disputed rules; remaining rules NOT approved. Reference list from different source text digest may be incomplete.';
+          strict.policy='All eleven rules with open disputes suppressed; needsReview rules still not approved.';
+          result.strict=strict;result.scoped=scoped;
+          fs.writeFileSync('scoped-candidate.json',JSON.stringify(candidate));
+          fs.writeFileSync('scoped-expected.txt',String(scoped.total));
+          fs.writeFileSync(process.env.GITHUB_WORKSPACE+'/audit/missing-rules-report.json',JSON.stringify(result,null,2)+'\n');
+          console.log(JSON.stringify({...result,samples:undefined,changesByRule:undefined,excludedRawByRule:undefined},null,2));
+          console.log('Review only: no rules enabled, no APK built, no publication.');
+          JS
+      - name: Prove identity of the 21 reordered letter targets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/previous-audit"
+          gh run download 50549312333 -R "$GITHUB_REPOSITORY" -n MUSHAF-MISSING-RULES-AUDIT-NOT-FOR-RELEASE -D "$RUNNER_TEMP/previous-audit"
+          python3 -m venv "$RUNNER_TEMP/glyph-venv"
+          "$RUNNER_TEMP/glyph-venv/bin/pip" install 'uharfbuzz==0.49.0' 'fonttools==4.55.3'
+          "$RUNNER_TEMP/glyph-venv/bin/python" - "$RUNNER_TEMP" <<'PY'
+          import sys,json,re,unicodedata
+          from pathlib import Path
+          from zipfile import ZipFile
+          from hashlib import sha256
+          from collections import Counter
+          from io import BytesIO
+          from html.parser import HTMLParser
+          import uharfbuzz as hb
+          from fontTools.ttLib import TTFont
+          root=Path(sys.argv[1])
+          old=json.loads((root/'previous-audit/scoped-glyph-audit.json').read_text())
+          data=json.loads((root/'tajweed/scoped-candidate.json').read_text())
+          assert len(old['unresolved_mixed_clusters'])==21
+          assert old['counts']['colored_codepoints']==102143
+          with ZipFile(root/'mushaf13/BECHIR-MUSHAF-1.3.0-SIGNED.apk') as z:
+              fontbytes=z.read('assets/quran-reading.ttf')
+          assert sha256(fontbytes).hexdigest()==old['font_sha256']=='794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3'
+          face=hb.Face(fontbytes); font=hb.Font(face); hb.ot_font_set_funcs(font);font.scale=(face.upem,face.upem)
+          tt=TTFont(BytesIO(fontbytes));names=tt.getGlyphOrder(); cmap=tt.getBestCmap()
+          classes=tt['GDEF'].table.GlyphClassDef.classDefs
+          class Trace(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True);self.stack=[];self.chars=[];self.colors=[]
+              def handle_starttag(self,tag,attrs):
+                  assert tag=='span';self.stack.append(dict(attrs)['style'].removeprefix('color:'))
+              def handle_endtag(self,tag):
+                  assert tag=='span';self.stack.pop()
+              def handle_data(self,s):
+                  for c in s:
+                      if c=='\u200d':continue
+                      self.chars.append(c);self.colors.append(self.stack[-1] if self.stack else None)
+          def shape(word,level):
+              b=hb.Buffer();b.add_codepoints(list(map(ord,word)));b.direction='rtl';b.script='arab';b.language='ar';b.cluster_level=level;hb.shape(font,b)
+              return [(i.codepoint,i.cluster,p.x_advance,p.y_advance,p.x_offset,p.y_offset) for i,p in zip(b.glyph_infos,b.glyph_positions)]
+          def signature(rows):return [(g,xa,ya,xo,yo) for g,c,xa,ya,xo,yo in rows]
+          def same_nominal(name,nominal):return bool(nominal and (name==nominal or name.startswith(nominal+'.')))
+          proofs=[]; unresolved=[]
+          for item in old['unresolved_mixed_clusters']:
+              ref,start,end=item['ref'],item['start_offset'],item['end_offset']
+              plain,html=data['verses'][ref];p=Trace();p.feed(html);p.close()
+              assert not p.stack and ''.join(p.chars)==plain
+              words=[m for m in re.finditer(r'\S+',plain) if m.start()<=start<end<=m.end()]
+              assert len(words)==1
+              m=words[0];word=m.group();colors=p.colors[m.start():m.end()]
+              a,b=start-m.start(),end-m.start()
+              assert [f'U+{ord(c):04X}' for c in word[a:b]]==item['codepoints']
+              assert colors[a:b]==item['source_colors']
+              points=[i for i in range(a,b) if colors[i]]
+              assert points==[b-1] and word[b-1] in ('\u0671','\u0627')
+              target=b-1;nominal=cmap[ord(word[target])]
+              rows=shape(word,hb.BufferClusterLevel.CHARACTERS)
+              assert signature(rows)==signature(shape(word,hb.BufferClusterLevel.MONOTONE_GRAPHEMES))
+              assert all(g!=0 for g,*_ in rows)
+              picks=[i for i,r in enumerate(rows) if same_nominal(names[r[0]],nominal) and classes.get(names[r[0]],0)==1]
+              # No other source character is allowed to claim this nominal glyph.
+              sources=[i for i,c in enumerate(word) if cmap.get(ord(c))==nominal]
+              report={'ref':ref,'start':start,'end':end,'target':m.start()+target,'target_codepoint':f'U+{ord(word[target]):04X}','color':colors[target],'nominal':nominal,
+                      'source_candidates':sources,'glyph_candidates':picks,
+                      'word_codepoints':[f'U+{ord(c):04X}' for c in word],
+                      'glyphs':[{'name':names[r[0]],'class':classes.get(names[r[0]],0),'cluster':r[1],'advance':r[2],'offset':[r[4],r[5]]} for r in rows]}
+              # An exact unique base-glyph match identifies the target without using the misleading cluster.
+              if len(sources)==len(picks)==1 and sources[0]==target:
+                  i=picks[0];report['glyph_index']=i;report['glyph_id']=rows[i][0]
+                  # Require that the original mixed interval contains only mark glyphs,
+                  # and that the recovered target belonged to a DIFFERENT cluster.
+                  if rows[i][1]!=a and all(classes.get(names[g],0)==3 for g,c,*_ in rows if c==a):
+                      report['proof']='unique_nominal_base_glyph_reordered; geometry identical'
+                      # Prove recovered glyph and mark(s) remain at original positions.
+                      report['geometry_unchanged']=True;proofs.append(report);continue
+              report['reason']='unique independent base glyph not established'
+              unresolved.append(report)
+          report={'reviewApproved':False,'font_sha256':old['font_sha256'],'checked':21,'proved':len(proofs),'unresolved':len(unresolved),'proofs':proofs,'unresolved_details':unresolved}
+          Path('audit/21-glyph-proof.json').write_text(json.dumps(report,indent=2)+'\n')
+          print('21 GLYPH PROOF:',json.dumps({k:v for k,v in report.items() if k not in ('proofs','unresolved_details')}))
+          for x in unresolved:print('UNRESOLVED',json.dumps(x))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MUSHAF-21-GLYPH-PROOF-REVIEW-ONLY
+          path: audit/
+          if-no-files-found: error
+          retention-days: 14
