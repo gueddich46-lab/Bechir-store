@@ -186,6 +186,13 @@ def word_run(ref,word,colors,offset):
     global_bottom=min([global_bottom]+[b[1] for b in bounds]);global_top=max([global_top]+[b[3] for b in bounds])
     return [left,max(1,right-left),draw]
 
+# Exact printed observations for the two suppressed isolated-letter openings.
+# Pin original glyphs/positions and paint them without reshaping or touching the Quran text.
+opening_observations={
+    '19:1':('كٓهيعٓصٓ',[[54,552,-828,0],[146,0,0,0],[54,2569,-527,0],[26,2366,0,0],[18,3222,0,0],[48,3754,0,0],[54,4888,-97,0],[80,4760,0,0]],(0,1,2,3,6,7)),
+    '42:2':('عٓسٓقٓ',[[54,400,-587,0],[116,0,0,0],[54,1839,-666,0],[3,1317,0,0],[54,3025,-300,0],[49,2793,0,0]],(0,1,2,3,4,5)),
+}
+opening_overrides=[]
 packed=[];pos=0
 for page in pages:
     page_verses=[]
@@ -197,10 +204,16 @@ for page in pages:
         runs=[]
         for m in re.finditer(r'\S+',plain):
             runs.append(word_run(ref,m.group(),t.colors[m.start():m.end()],m.start()));word_count+=1
+        if ref in opening_observations:
+            expected,draw,targets=opening_observations[ref]
+            assert plain==expected and len(runs)==1 and not any(t.colors) and runs[0][2]==draw,ref
+            for i in targets:runs[0][2][i][3]=1
+            assert len(targets)==len([c for c in plain if c in 'كعصسقٓ'])
+            opening_overrides.append({'ref':ref,'colored_codepoints':len(targets),'painted_glyphs':list(targets),'color':palette[1],'reason':'printed color observation only; unresolved engine rule unchanged'})
         page_verses.append([ref,plain,runs])
     packed.append(page_verses)
 assert total_targets==102143 and word_count==77631 and pos==6236 and used==set(proofs) and special_used==set(special)
-assert len(overrides)==2
+assert len(overrides)==2 and len(opening_overrides)==2 and sum(x['colored_codepoints'] for x in opening_overrides)==12
 payload={'pages':packed,'upem':face.upem,'top':global_top,'bottom':global_bottom,'palette':palette}
 payload=json.dumps(payload,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
 symbols=''.join(f'<path id="g{gid}" d="{escape(d,quote=True)}"/>' for gid,d in defs.values() if d)
@@ -219,4 +232,4 @@ document.getElementById('prev').disabled=n===1;document.getElementById('next').d
 document.getElementById('prev').onclick=()=>show(+input.value-1);document.getElementById('next').onclick=()=>show(+input.value+1);input.onchange=()=>show(input.value);document.getElementById('toggle').onclick=()=>{const plain=reader.classList.toggle('plain');document.getElementById('toggle').textContent=plain?'إظهار الألوان':'إخفاء الألوان'};document.getElementById('size').oninput=e=>reader.style.setProperty('--quran-size',e.target.value+'px');show(1);
 </script></html>""".replace('__SYMBOLS__',symbols).replace('__DATA__',payload)
 out.parent.mkdir(parents=True,exist_ok=True);out.write_text(html,encoding='utf8')
-print('Full digital review reader:',json.dumps({'pages':len(packed),'ayahs':pos,'words':word_count,'candidate_targets':total_targets,'printed_observation_override':overrides,'preview_targets':total_targets-len(overrides),'mixed_proofs_used':len(used),'lam_alif_proofs_used':len(special_used),'unique_glyphs':len(defs),'html_bytes':out.stat().st_size,'production_approved':False}))
+print('Full digital review reader:',json.dumps({'pages':len(packed),'ayahs':pos,'words':word_count,'candidate_targets':total_targets,'printed_observation_override':overrides,'opening_overrides':opening_overrides,'preview_targets':total_targets-len(overrides)+sum(x['colored_codepoints'] for x in opening_overrides),'mixed_proofs_used':len(used),'lam_alif_proofs_used':len(special_used),'unique_glyphs':len(defs),'html_bytes':out.stat().st_size,'production_approved':False}))
