@@ -140,9 +140,9 @@ def word_run(ref,word,colors,offset):
             painted[j]=colors[start-1]
             for i in indexes:painted[i]=0
             target=colors[end-1]
-            if ref=='76:4':
+            if ref in ('76:4','49:11'):
                 assert target==5
-                overrides.append({'ref':ref,'offset':offset+end-1,'source_color':palette[target],'preview_color':palette[0],'reason':'selected user PDF printed final alif dark, not gray; preview-only observation'})
+                overrides.append({'ref':ref,'offset':offset+end-1,'source_color':palette[target],'preview_color':palette[0],'reason':'selected user PDF printed alif dark, not gray; preview-only observation'})
                 target=0
             if target!=colors[start-1]:
                 overlays[j]=(lig,target)
@@ -200,7 +200,7 @@ for page in pages:
         page_verses.append([ref,plain,runs])
     packed.append(page_verses)
 assert total_targets==102143 and word_count==77631 and pos==6236 and used==set(proofs) and special_used==set(special)
-assert len(overrides)==1
+assert len(overrides)==2
 payload={'pages':packed,'upem':face.upem,'top':global_top,'bottom':global_bottom,'palette':palette}
 payload=json.dumps(payload,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
 symbols=''.join(f'<path id="g{gid}" d="{escape(d,quote=True)}"/>' for gid,d in defs.values() if d)
@@ -219,4 +219,4 @@ document.getElementById('prev').disabled=n===1;document.getElementById('next').d
 document.getElementById('prev').onclick=()=>show(+input.value-1);document.getElementById('next').onclick=()=>show(+input.value+1);input.onchange=()=>show(input.value);document.getElementById('toggle').onclick=()=>{const plain=reader.classList.toggle('plain');document.getElementById('toggle').textContent=plain?'إظهار الألوان':'إخفاء الألوان'};document.getElementById('size').oninput=e=>reader.style.setProperty('--quran-size',e.target.value+'px');show(1);
 </script></html>""".replace('__SYMBOLS__',symbols).replace('__DATA__',payload)
 out.parent.mkdir(parents=True,exist_ok=True);out.write_text(html,encoding='utf8')
-print('Full digital review reader:',json.dumps({'pages':len(packed),'ayahs':pos,'words':word_count,'candidate_targets':total_targets,'printed_observation_override':overrides,'preview_targets':total_targets-1,'mixed_proofs_used':len(used),'lam_alif_proofs_used':len(special_used),'unique_glyphs':len(defs),'html_bytes':out.stat().st_size,'production_approved':False}))
+print('Full digital review reader:',json.dumps({'pages':len(packed),'ayahs':pos,'words':word_count,'candidate_targets':total_targets,'printed_observation_override':overrides,'preview_targets':total_targets-len(overrides),'mixed_proofs_used':len(used),'lam_alif_proofs_used':len(special_used),'unique_glyphs':len(defs),'html_bytes':out.stat().st_size,'production_approved':False}))
