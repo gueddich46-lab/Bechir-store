@@ -2,7 +2,7 @@ name: Build Bechir Mushaf APK
 on:
   workflow_dispatch:
   push:
-    branches-ignore: [mushaf-v1.2-official-development]
+    branches-ignore: [mushaf-v1.2-official-development, mushaf-v1.4-tajweed-review]
     paths:
       - 'bechir-mushaf-android/**'
       - '.github/workflows/build-bechir-mushaf.yml'
