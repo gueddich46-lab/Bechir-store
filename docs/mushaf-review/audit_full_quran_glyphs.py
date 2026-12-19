@@ -18,6 +18,10 @@ import unicodedata
 from zipfile import ZipFile
 import json, re, sys
 import uharfbuzz as hb
+try:
+    import pathops
+except ImportError:
+    pathops=None
 
 apk, out=map(Path,sys.argv[1:])
 with ZipFile(apk) as z:
@@ -133,7 +137,7 @@ def prove_composite(name):
     chars,assignment=composite_expected[name]
     glyph=tt['glyf'][name]
     if not glyph.isComposite() or len(glyph.components)!=2:return None,'not_two_components'
-    flattened=[];parts=[]
+    flattened=[];parts=[];component_paths=[]
     for comp in glyph.components:
         child,transform=comp.getComponentInfo()
         if child not in assignment or tuple(transform[:4])!=(1,0,0,1):return None,'unexpected_component'
@@ -143,14 +147,29 @@ def prove_composite(name):
         expected=translation_normalized(outline(nominal))
         if actual is None or actual!=expected:return None,'component_outline_not_nominal'
         transformed=outline(child,transform);flattened.extend(transformed)
+        if pathops is not None:
+            path=pathops.Path();glyphset[child].draw(TransformPen(path.getPen(glyphset=glyphset),transform));component_paths.append(path)
         bp=BoundsPen(glyphset);glyphset[child].draw(TransformPen(bp,transform))
         if bp.bounds is None:return None,'empty_component'
         parts.append({'component':child,'source_index':index,'nominal':nominal,'transform':list(transform),'bounds':list(bp.bounds)})
     if {p['source_index'] for p in parts}!={0,1}:return None,'ambiguous_assignment'
     if flattened!=outline(name):return None,'flattened_outline_differs'
     a,b=[p['bounds'] for p in parts]
-    if not (a[2]<=b[0] or b[2]<=a[0] or a[3]<=b[1] or b[3]<=a[1]):return None,'component_bounds_overlap'
-    return parts,'exact_outline_disjoint'
+    if a[2]<=b[0] or b[2]<=a[0] or a[3]<=b[1] or b[3]<=a[1]:return parts,'exact_outline_disjoint'
+    if pathops is None:return None,'path_intersection_dependency_missing'
+    # Bounds may overlap although filled Bezier shapes do not. Use the
+    # same nonzero filled outline for each component and original glyph.
+    # Never accept a nonempty intersection or a changed monochrome union.
+    try:
+        original=pathops.Path();glyphset[name].draw(original.getPen(glyphset=glyphset))
+        intersection=pathops.op(component_paths[0],component_paths[1],pathops.PathOp.INTERSECTION)
+        if list(intersection.contours):return None,'component_ink_overlap'
+        union=pathops.op(component_paths[0],component_paths[1],pathops.PathOp.UNION)
+        difference=pathops.op(union,original,pathops.PathOp.XOR)
+        if list(difference.contours):return None,'component_union_differs'
+    except Exception as exc:
+        return None,'path_operation_failed_'+type(exc).__name__
+    return parts,'exact_outline_disjoint_ink'
 
 def identify_composite(word,attrs,start,end,glyph_ids):
     if len(glyph_ids)!=1:return None,'multiple_glyphs'
@@ -166,7 +185,7 @@ def identify_composite(word,attrs,start,end,glyph_ids):
     if parts is None:return None,reason
     return {'glyph_name':name,'glyph_id':glyph_ids[0],
             'parts':[dict(p,source_offset=start+p['source_index'],color=attrs[start+p['source_index']][0] or None) for p in parts],
-            'flattened_outline_equal':True,'component_bounds_disjoint':True},reason
+            'flattened_outline_equal':True,'component_ink_disjoint':True,'geometry_proof':reason},reason
 
 def identify_mixed(word,attrs,start,end,glyph_ids):
     """Conservative 1-to-1 identity proof for this exact pinned font.
