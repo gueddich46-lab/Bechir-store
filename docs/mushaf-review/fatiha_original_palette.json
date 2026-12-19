@@ -1,0 +1,194 @@
+{
+  "source": {
+    "repository": "ahmedabdalharith/Quran-Mushaf-Data",
+    "revision": "efe98319069abf77199bfa2e55a7191f12615bea",
+    "page": 1,
+    "sha256": "5b9ee8f61d190312d6806967323e5d761bd724a24f9246c6d9652ad8b14b93e5"
+  },
+  "status": "visual transcription for review only",
+  "renderApproved": false,
+  "note": "Ink colors observed directly in original scan, not independent Tajweed interpretation. Word positions refer to the pinned Hafs digital edition. A colored silent letter at start of an ayah is copied visually; this is not a direction for how to start recitation. Exact glyph shape and diacritic placement must be reviewed.",
+  "verses": {
+    "1:1": [
+      {
+        "word": "ٱللَّهِ",
+        "targets": [
+          [
+            "ٱ",
+            "blue"
+          ]
+        ]
+      },
+      {
+        "word": "ٱلرَّحۡمَٰنِ",
+        "targets": [
+          [
+            "ٱ",
+            "blue"
+          ],
+          [
+            "ل",
+            "blue"
+          ]
+        ]
+      },
+      {
+        "word": "ٱلرَّحِيمِ",
+        "targets": [
+          [
+            "ٱ",
+            "blue"
+          ],
+          [
+            "ل",
+            "blue"
+          ]
+        ]
+      }
+    ],
+    "1:2": [
+      {
+        "word": "ٱلۡحَمۡدُ",
+        "targets": [
+          [
+            "ٱ",
+            "blue"
+          ]
+        ]
+      },
+      {
+        "word": "ٱلۡعَٰلَمِينَ",
+        "targets": [
+          [
+            "ٱ",
+            "blue"
+          ]
+        ]
+      }
+    ],
+    "1:3": [
+      {
+        "word": "ٱلرَّحۡمَٰنِ",
+        "targets": [
+          [
+            "ٱ",
+            "blue"
+          ],
+          [
+            "ل",
+            "blue"
+          ]
+        ]
+      },
+      {
+        "word": "ٱلرَّحِيمِ",
+        "targets": [
+          [
+            "ٱ",
+            "blue"
+          ],
+          [
+            "ل",
+            "blue"
+          ]
+        ]
+      }
+    ],
+    "1:4": [
+      {
+        "word": "ٱلدِّينِ",
+        "targets": [
+          [
+            "ٱ",
+            "blue"
+          ],
+          [
+            "ل",
+            "blue"
+          ]
+        ]
+      }
+    ],
+    "1:5": [],
+    "1:6": [
+      {
+        "word": "ٱهۡدِنَا",
+        "targets": [
+          [
+            "ٱ",
+            "blue"
+          ]
+        ]
+      },
+      {
+        "word": "ٱلصِّرَٰطَ",
+        "targets": [
+          [
+            "ٱ",
+            "blue"
+          ],
+          [
+            "ل",
+            "blue"
+          ]
+        ]
+      },
+      {
+        "word": "ٱلۡمُسۡتَقِيمَ",
+        "targets": [
+          [
+            "ٱ",
+            "blue"
+          ]
+        ]
+      }
+    ],
+    "1:7": [
+      {
+        "word": "ٱلَّذِينَ",
+        "targets": [
+          [
+            "ٱ",
+            "blue"
+          ]
+        ]
+      },
+      {
+        "word": "ٱلۡمَغۡضُوبِ",
+        "targets": [
+          [
+            "ٱ",
+            "blue"
+          ]
+        ]
+      },
+      {
+        "word": "وَلَا",
+        "targets": [
+          [
+            "ا",
+            "blue"
+          ]
+        ]
+      },
+      {
+        "word": "ٱلضَّآلِّينَ",
+        "targets": [
+          [
+            "ٱ",
+            "blue"
+          ],
+          [
+            "ل",
+            "blue",
+            1
+          ],
+          [
+            "ٓ",
+            "pink"
+          ]
+        ]
+      }
+    ]
+  }
+}

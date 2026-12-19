@@ -68,6 +68,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 docs/mushaf-review/prepare_browser_check.py "$RUNNER_TEMP/mushaf13/BECHIR-MUSHAF-1.3.0-SIGNED.apk" "$RUNNER_TEMP/browser-review"
+          cp "$RUNNER_TEMP/fatiha-palette-preview.html" "$RUNNER_TEMP/browser-review/fatiha-palette-preview.html"
           python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/browser-review" > "$RUNNER_TEMP/browser-server.log" 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
@@ -88,7 +89,7 @@ jobs:
           let id=0;
           const pending=new Map();
           ws.addEventListener('message',e=>{const m=JSON.parse(e.data);const cb=pending.get(m.id);if(cb){pending.delete(m.id);cb(m);}});
-          const evaluate=()=>new Promise((resolve,reject)=>{const key=++id;const t=setTimeout(()=>{pending.delete(key);reject(Error('Evaluation timeout'))},3000);pending.set(key,m=>{clearTimeout(t);if(m.error)reject(Error(m.error.message));else resolve(m.result?.result?.value)});ws.send(JSON.stringify({id:key,method:'Runtime.evaluate',params:{expression:'JSON.stringify({result:document.body?.dataset.reviewTest||"",stage:document.body?.dataset.reviewStage||"",error:document.body?.dataset.reviewError||""})',returnByValue:true}}));});
+          const evaluate=(expression='JSON.stringify({result:document.body?.dataset.reviewTest||"",stage:document.body?.dataset.reviewStage||"",error:document.body?.dataset.reviewError||"",palette:document.body?.dataset.paletteTest||""})')=>new Promise((resolve,reject)=>{const key=++id;const t=setTimeout(()=>{pending.delete(key);reject(Error('Evaluation timeout'))},3000);pending.set(key,m=>{clearTimeout(t);if(m.error)reject(Error(m.error.message));else resolve(m.result?.result?.value)});ws.send(JSON.stringify({id:key,method:'Runtime.evaluate',params:{expression,returnByValue:true}}));});
           let state={};
           try{
             for(let i=0;i<100;i++){
@@ -98,6 +99,16 @@ jobs:
               await sleep(300);
             }
             if(state.result!=='PASS')throw Error('Browser review timed out: '+JSON.stringify(state));
+            try{await evaluate("location.href='/fatiha-palette-preview.html'")}catch{}
+            let palette='';
+            for(let i=0;i<50;i++){
+              try{palette=JSON.parse(await evaluate()||'{}').palette||''}catch{}
+              if(palette==='ranges-ok')break;
+              if(palette==='failed'||palette==='unsupported')throw Error('Fatiha palette preview: '+palette);
+              await sleep(200);
+            }
+            if(palette!=='ranges-ok')throw Error('Fatiha palette preview timed out');
+            console.log('Fatiha preview: 23 source-anchored ranges registered over unchanged text. Visual glyph review still required.');
           }finally{ws.close()}
           JS
       - name: Upload only non-content technical reports

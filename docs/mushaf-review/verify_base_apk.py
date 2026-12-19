@@ -7,6 +7,7 @@ from hashlib import sha256
 import json, re, sys
 from html.parser import HTMLParser
 from make_original_review import SafeSpans, make
+from make_fatiha_palette_preview import make as make_fatiha_preview
 
 PAGE=3
 HASH='dbb52c99246ae7a6bf31e2c9e030af17ee032f8bfca9d8e30059e50853da7d50'
@@ -155,5 +156,6 @@ make(apk,output.parent/'private-local-review.html')
 report={'result':'passed_technical_checks_only','apk_version':'1.3.0','ayah_text_roundtrips':len(refs),'original_image_hashes':len(orig),'interactive_image_hashes':len(interactive),'interactive_page_ayah_orders':len(pages),'ayahs_with_color_markup':colored,'rendered_scheme_spans_by_class':dict(used),'pilot_pages':len(pilot['pages']),'pilot_ayahs':sum(len(p['verses']) for p in pilot['pages']),'human_tajweed_review':'not completed','original_geometry':'draft only','original_palette_matching':'not approved','release':'not published'}
 audit(apk,output.parent/'mark-comparison.json')
 report['printed_mark_sample']=json.loads((output.parent/'mark-comparison.json').read_text(encoding='utf-8'))
+report['fatiha_original_palette_pilot']=make_fatiha_preview(apk,output.parent/'fatiha-palette-preview.html')
 output.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
 print(json.dumps(report,indent=2))
