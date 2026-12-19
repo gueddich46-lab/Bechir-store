@@ -1,0 +1,107 @@
+name: Mushaf precise disputed occurrences (audit only)
+on:
+  push:
+    branches: [mushaf-v1.4-tajweed-review]
+    paths: ['.github/workflows/mushaf-disputed-occurrence-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Obtain exact previously verified APK and pinned engine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FP: ${{ secrets.MUSHAF_SIGNER_SHA256 }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mushaf13" "$RUNNER_TEMP/tajweed" audit
+          gh run download 50520492116 -R "$GITHUB_REPOSITORY" -n BECHIR-MUSHAF-1.3.0-SIGNED -D "$RUNNER_TEMP/mushaf13"
+          (cd "$RUNNER_TEMP/mushaf13" && sha256sum -c SHA256.txt)
+          APK="$RUNNER_TEMP/mushaf13/BECHIR-MUSHAF-1.3.0-SIGNED.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" > "$RUNNER_TEMP/signer.txt"
+          actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/signer.txt")
+          [[ "$FP" =~ ^[0-9a-fA-F]{64}$ ]]
+          test "${actual,,}" = "${FP,,}"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.bechir.mushaf' versionCode='4' versionName='1.3.0'"
+          curl --fail --location --retry 3 'https://codeload.github.com/quran-ws/quran-tajweed/tar.gz/18efc6e299a54d3ac36ec293f09dab634b3a4719' | tar xz --strip-components=1 -C "$RUNNER_TEMP/tajweed"
+          python3 - "$APK" "$RUNNER_TEMP/tajweed/base.json" <<'PY'
+          import sys,json
+          from zipfile import ZipFile
+          with ZipFile(sys.argv[1]) as z:
+              s=z.read('assets/large-reader-data.js').decode().strip()
+              assert s.startswith('window.MUSHAF_LARGE=') and s.endswith(';')
+              data=json.loads(s[len('window.MUSHAF_LARGE='):-1])
+              assert len(data['verses'])==6236 and data['source']=='18efc6e299a54d3ac36ec293f09dab634b3a4719'
+              with open(sys.argv[2],'w') as f:json.dump(data,f)
+          PY
+          cp docs/mushaf-review/dar_pdf_color_observations.json "$RUNNER_TEMP/tajweed/observations.json"
+          cd "$RUNNER_TEMP/tajweed"
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm --filter @quran.ws/tajweed build
+      - name: Extract exact disputed targets and overlap candidates
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/tajweed"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {Tajweed,toHtml} from './packages/core/dist/index.js';
+          const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          const corpus=read('packages/rules/rules.json'), scheme=read('packages/schemes/dar-al-maarifa.json');
+          const edition=read('editions/hafs-quran-text.json'),base=read('base.json');
+          const open=corpus.rules.filter(r=>r.disputed&&!r.disputed.resolved_by);
+          assert.equal(open.length,11);
+          const ids=new Set(open.map(r=>r.id));
+          const refs=new Map(open.map(r=>[r.id,new Set(r.disputed.occurrences)]));
+          const engine=new Tajweed(corpus);
+          const partners={'madd-muttasil.1':'madd-munfasil.5','madd-silah-sughra.1':'madd-silah-kubra.1','madd-silah-sughra.2':'madd-silah-kubra.1'};
+          const decode=s=>s.replace(/&(?:amp|lt|gt|quot);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"'}[x]));
+          function trace(plain,spans){
+            const html=toHtml(plain,spans,corpus,{scheme});let attr=null;const chars=[],targets=[];
+            for(const t of html.split(/(<[^>]+>)/u)){
+              if(!t)continue;
+              if(t.startsWith('<span ')){assert.equal(attr,null);attr={color:t.match(/style="color:(#[0-9a-f]{6})"/i)?.[1].toLowerCase(),id:t.match(/data-rule="([^"]+)"/)?.[1]};assert(attr.color&&attr.id);}
+              else if(t==='</span>'){assert(attr);attr=null;}
+              else{assert(!t.startsWith('<'));for(const c of decode(t)){if(c==='\u200d')continue;if(attr)targets.push({offset:chars.length,char:c,...attr});chars.push(c);}}
+            }
+            assert.equal(attr,null);assert.equal(chars.join(''),plain);return targets;
+          }
+          const result={reviewApproved:false,source:base.source,verses:0,idgham:[],overlap:[],summary:{}};
+          const tally=(k)=>result.summary[k]=(result.summary[k]||0)+1;
+          for(const [ref,[plain]] of Object.entries(base.verses)){
+            assert.equal(plain,edition.ayahs[ref]);result.verses++;
+            const all=engine.analyze(plain);
+            const scoped=all.filter(s=>!ids.has(s.ruleId)||(!s.ruleId.startsWith('mutamathilain-idgham-kamil.')&&!refs.get(s.ruleId).has(ref)));
+            const displayed=new Map(trace(plain,scoped).map(t=>[t.offset,t]));
+            for(const s of all){
+              const id=s.ruleId;if(!ids.has(id))continue;
+              const relevant=id.startsWith('mutamathilain-idgham-kamil.')||ref&&refs.get(id).has(ref)&&partners[id];
+              if(!relevant)continue;
+              const t=trace(plain,[s]); const row={ref,plain,rule:id,span:s,targets:t,scoped:t.map(x=>displayed.get(x.offset)||null)};
+              if(id.startsWith('mutamathilain-idgham-kamil.')){result.idgham.push(row);tally(id);continue;}
+              const partner=all.filter(x=>x.ruleId===partners[id]).flatMap(x=>trace(plain,[x]));
+              const offsets=new Set(partner.map(x=>x.offset));row.partner=partners[id];row.overlap=t.filter(x=>offsets.has(x.offset));row.partnerTargets=partner;
+              tally(id+(row.overlap.length?':overlap':':nonoverlap'));result.overlap.push(row);
+            }
+          }
+          assert.equal(result.verses,6236);
+          fs.writeFileSync(process.env.GITHUB_WORKSPACE+'/audit/precise-disputes.json',JSON.stringify(result,null,2)+'\n');
+          console.log(JSON.stringify({verses:result.verses,idgham:result.idgham.length,overlap:result.overlap.length,summary:result.summary,reviewApproved:false},null,2));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MUSHAF-PRECISE-DISPUTES-REVIEW-ONLY
+          path: audit/
+          if-no-files-found: error
+          retention-days: 14
