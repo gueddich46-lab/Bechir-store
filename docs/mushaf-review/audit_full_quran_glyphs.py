@@ -11,7 +11,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from io import BytesIO
 from fontTools.ttLib import TTFont
-from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.pens.recordingPen import DecomposingRecordingPen, replayRecording
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
 import unicodedata
@@ -148,7 +148,7 @@ def prove_composite(name):
         if actual is None or actual!=expected:return None,'component_outline_not_nominal'
         transformed=outline(child,transform);flattened.extend(transformed)
         if pathops is not None:
-            path=pathops.Path();glyphset[child].draw(TransformPen(path.getPen(glyphset=glyphset),transform));component_paths.append(path)
+            path=pathops.Path();replayRecording(transformed,path.getPen());component_paths.append(path)
         bp=BoundsPen(glyphset);glyphset[child].draw(TransformPen(bp,transform))
         if bp.bounds is None:return None,'empty_component'
         parts.append({'component':child,'source_index':index,'nominal':nominal,'transform':list(transform),'bounds':list(bp.bounds)})
@@ -161,7 +161,7 @@ def prove_composite(name):
     # same nonzero filled outline for each component and original glyph.
     # Never accept a nonempty intersection or a changed monochrome union.
     try:
-        original=pathops.Path();glyphset[name].draw(original.getPen(glyphset=glyphset))
+        original=pathops.Path();replayRecording(outline(name),original.getPen())
         intersection=pathops.op(component_paths[0],component_paths[1],pathops.PathOp.INTERSECTION)
         if list(intersection.contours):return None,'component_ink_overlap'
         union=pathops.op(component_paths[0],component_paths[1],pathops.PathOp.UNION)
