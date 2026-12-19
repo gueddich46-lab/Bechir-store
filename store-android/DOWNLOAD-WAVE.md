@@ -7,3 +7,6 @@ Development branch from the published store catalog revision 2; no changes to th
 
 ## Build compatibility
 The CI build exposed a pre-existing mismatch: the bundled catalog still listed old Abqari while the published catalog revision 2 lists 9.1.0. This branch now bundles the exact revision-2 apps list without modifying the public endpoint. The build verifies all previously pinned APK hashes (LIVE and ABQARI) and retains those digests in the bundled metadata; the transfer-key rule preserves dynamically appended slots (17 onward) across the bundle update.
+
+## 2.1.0 candidate
+The candidate retains the previously signed Android applicationId and increments versionCode from 12 to 13. The build verifies the signing certificate against the exact prior signed workflow artifact from run 50144759958. No release or public catalog update is performed.

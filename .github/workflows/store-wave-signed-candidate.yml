@@ -1,0 +1,96 @@
+name: Build signed BECHIR Store 2.1.0 candidate (no publication)
+on:
+  push:
+    branches: [store-download-wave-development]
+    paths: ['store-android/**', '.github/workflows/store-wave-signed-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  signed-candidate:
+    if: github.ref == 'refs/heads/store-download-wave-development'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Test native progress UI with known snapshots
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node store-android/download-wave.test.cjs
+      - name: Install Android SDK
+        run: |
+          set -eu
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdk"
+          yes | "$sdk" --licenses >/dev/null || true
+          "$sdk" "platforms;android-35" "build-tools;35.0.0"
+      - name: Verify approved icon and bundled catalog
+        run: |
+          cmp icons/bechir_store_logo.png store-android/app/src/main/res/drawable-nodpi/store_launcher.png
+          python3 store-android/inspect_catalog.py "$ANDROID_HOME/build-tools/35.0.0"
+          curl --fail --silent --show-error --proto '=https' --max-time 40 --output /tmp/bechir-catalog.json https://raw.githubusercontent.com/gueddich46-lab/Bechir-store/refs/heads/store-v10-platform/catalog/catalog-v1.json
+          python3 store-android/check_public_catalog.py /tmp/bechir-catalog.json
+      - name: Recover previous permanently signed Store APK for independent signer comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/previous-store"
+          gh run download 50144759958 -R "$GITHUB_REPOSITORY" -n BECHIR-STORE-V10-APK -D "$RUNNER_TEMP/previous-store"
+          mapfile -t files < <(find "$RUNNER_TEMP/previous-store" -type f -name 'app-release.apk')
+          test "${#files[@]}" -eq 1
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/aapt" dump badging "${files[0]}" > "$RUNNER_TEMP/previous-store-badging.txt"
+          grep -q "^package: name='com.bechir.store.test.v94preview' versionCode='12' versionName='2.0.0-platform'" "$RUNNER_TEMP/previous-store-badging.txt"
+          "$bt/apksigner" verify --verbose --print-certs "${files[0]}" > "$RUNNER_TEMP/previous-store-cert.txt"
+          test "$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' "$RUNNER_TEMP/previous-store-cert.txt")" -eq 1
+          sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/previous-store-cert.txt" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]' > "$RUNNER_TEMP/previous-store-sha256"
+          grep -Eq '^[0-9a-f]{64}$' "$RUNNER_TEMP/previous-store-sha256"
+      - name: Build signed APK and verify unchanged signing identity
+        env:
+          BECHIR_STORE_KEYSTORE_B64: ${{ secrets.BECHIR_STORE_KEYSTORE_B64 }}
+          BECHIR_STORE_KEYSTORE_PASSWORD: ${{ secrets.BECHIR_STORE_KEYSTORE_PASSWORD }}
+          BECHIR_STORE_KEY_ALIAS: ${{ secrets.BECHIR_STORE_KEY_ALIAS }}
+          BECHIR_STORE_KEY_PASSWORD: ${{ secrets.BECHIR_STORE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$BECHIR_STORE_KEYSTORE_B64" && test -n "$BECHIR_STORE_KEYSTORE_PASSWORD" && test -n "$BECHIR_STORE_KEY_ALIAS" && test -n "$BECHIR_STORE_KEY_PASSWORD"
+          umask 077
+          export BECHIR_STORE_KEYSTORE_PATH="$RUNNER_TEMP/bechir-store.jks"
+          trap 'rm -f "$BECHIR_STORE_KEYSTORE_PATH"' EXIT
+          printf '%s' "$BECHIR_STORE_KEYSTORE_B64" | base64 -d > "$BECHIR_STORE_KEYSTORE_PATH"
+          test -s "$BECHIR_STORE_KEYSTORE_PATH"
+          unset BECHIR_STORE_KEYSTORE_B64
+          (cd store-android && gradle --no-daemon assembleRelease)
+          unset BECHIR_STORE_KEYSTORE_PASSWORD BECHIR_STORE_KEY_ALIAS BECHIR_STORE_KEY_PASSWORD
+          apk="store-android/app/build/outputs/apk/release/app-release.apk"
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/store-candidate-cert.txt"
+          test "$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' "$RUNNER_TEMP/store-candidate-cert.txt")" -eq 1
+          actual="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/store-candidate-cert.txt" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')"
+          test "$actual" = "$(cat "$RUNNER_TEMP/previous-store-sha256")"
+          echo "Permanent Store signing certificate matches the previously signed APK."
+          "$bt/aapt" dump badging "$apk" > "$RUNNER_TEMP/store-candidate-badging.txt"
+          grep -q "^package: name='com.bechir.store.test.v94preview' versionCode='13' versionName='2.1.0'" "$RUNNER_TEMP/store-candidate-badging.txt"
+          if grep -q '^application-debuggable' "$RUNNER_TEMP/store-candidate-badging.txt"; then exit 1; fi
+          mkdir -p candidate-output
+          cp "$apk" candidate-output/BECHIR-STORE-2.1.0.apk
+          (cd candidate-output && sha256sum BECHIR-STORE-2.1.0.apk > SHA256.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BECHIR-STORE-2.1.0-SIGNED-CANDIDATE
+          path: candidate-output/
+          if-no-files-found: error
+          retention-days: 30
