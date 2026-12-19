@@ -1,4 +1,4 @@
 plugins { id 'com.android.application' }
 android { namespace 'com.bechir.mushaf'; compileSdk 35
- defaultConfig { applicationId 'com.bechir.mushaf'; minSdk 24; targetSdk 35; versionCode 4; versionName '1.3.0' }
+ defaultConfig { applicationId 'com.bechir.mushaf'; minSdk 24; targetSdk 35; versionCode 5; versionName '1.4.0' }
 }
