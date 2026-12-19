@@ -73,6 +73,10 @@ jobs:
           cp "$RUNNER_TEMP/glyph-review/glyph-proof.json" review-report/
           "$RUNNER_TEMP/glyph-venv/bin/python" docs/mushaf-review/prove_dar_pdf_glyphs.py "$RUNNER_TEMP/mushaf13/BECHIR-MUSHAF-1.3.0-SIGNED.apk" "$RUNNER_TEMP/dar-pdf-review"
           cp "$RUNNER_TEMP/dar-pdf-review/dar-pdf-glyph-proof.json" review-report/
+      - name: Audit existing Dar color glyph clusters across all 6236 verses
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/glyph-venv/bin/python" docs/mushaf-review/audit_full_quran_glyphs.py "$RUNNER_TEMP/mushaf13/BECHIR-MUSHAF-1.3.0-SIGNED.apk" review-report/full-quran-glyph-audit.json
       - name: Browser test with real Quran assets on a phone-sized viewport
         run: |
           set -euo pipefail
