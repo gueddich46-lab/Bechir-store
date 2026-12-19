@@ -83,7 +83,7 @@ header,.page-header{background:var(--bg)}
 .transfer-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}
 .transfer-title strong{font-size:18px;color:var(--accent);direction:ltr;font-variant-numeric:tabular-nums}
 /* BECHIR Flow — a crisp zigzag revealed from left to right by actual bytes. */
-.transfer-track{position:relative;height:28px;margin:10px 0 6px;border-radius:6px;overflow:hidden;background:linear-gradient(var(--soft),var(--soft)) center/100% 2px no-repeat;direction:ltr}
+.transfer-track{position:relative;height:28px;margin:10px 0 6px;border-radius:6px;overflow:hidden;background:transparent;direction:ltr}
 .transfer-fill{position:relative;height:100%;width:0;overflow:hidden;border-radius:8px;background:transparent;transition:width .52s cubic-bezier(.22,.76,.28,1)}
 .transfer-fill::after{content:'';position:absolute;inset:7px 0;border-radius:6px;background:linear-gradient(90deg,#24b4ee 0%,#365dcc 45%,#a146df 100%);pointer-events:none}
 .transfer-wave{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
@@ -192,7 +192,7 @@ const waveCanvas=q('transferWave');let waveCtx=null;try{waveCtx=waveCanvas.getCo
 function waveCanDraw(){
  const p=q('transferPanel'),t=q('transferTrack');
  return waveCtx&&!document.hidden&&!q('appPage').hidden&&!p.hidden&&!t.hidden&&
-  ['running','queued'].includes(p.dataset.state)&&!t.classList.contains('indeterminate')&&
+  ['running','queued','ready'].includes(p.dataset.state)&&!t.classList.contains('indeterminate')&&
   t.hasAttribute('aria-valuenow')&&Number(t.getAttribute('aria-valuenow'))>0;
 }
 function stopTransferWave(){
@@ -211,12 +211,13 @@ function drawTransferWave(time){
  c.setTransform(pw/width,0,0,ph/height,0,0);
  c.clearRect(0,0,width,height);
  const limit=width*Math.max(0,Math.min(100,Number(track.getAttribute('aria-valuenow'))))/100;
- const progress=Math.min(limit,fill.getBoundingClientRect().width);
+ const done=q('transferPanel').dataset.state==='ready';
+ const progress=done?width:Math.min(limit,fill.getBoundingClientRect().width);
  if(progress<=0)return;
  const stroke=Math.min(3.4,progress),radius=stroke/2,head=progress-radius,tail=radius;
  const gradient=c.createLinearGradient(0,0,Math.max(1,progress),0);
  gradient.addColorStop(0,'#24aee9');gradient.addColorStop(.48,'#385dce');gradient.addColorStop(1,'#9b46de');
- c.strokeStyle=gradient;c.fillStyle=gradient;c.lineWidth=stroke;c.lineCap='round';c.lineJoin='round';
+ c.strokeStyle=done?'#1d9967':gradient;c.fillStyle=done?'#1d9967':gradient;c.lineWidth=stroke;c.lineCap='round';c.lineJoin='round';
  if(head-tail<.25){c.beginPath();c.arc(progress/2,height/2,radius,0,Math.PI*2);c.fill();return}
  // The peaks remain anchored. Only the leading edge is revealed as real
  // bytes arrive; a subtle highlight travels forward inside the drawn line.
@@ -231,7 +232,7 @@ function drawTransferWave(time){
   c.lineTo(head,y(head));
  }
  trace();c.stroke();
- if(!waveMotion.matches){
+ if(!done&&!waveMotion.matches){
   const sweep=((time%1500)/1500)*(head-tail+36)-18+tail;
   const light=c.createLinearGradient(sweep-18,0,sweep+18,0);
   light.addColorStop(0,'rgba(255,255,255,0)');light.addColorStop(.5,'rgba(255,255,255,.55)');light.addColorStop(1,'rgba(255,255,255,0)');
@@ -242,12 +243,12 @@ function tickTransferWave(time){
  waveFrame=0;
  if(!waveCanDraw()){stopTransferWave();return}
  if(time-waveLastTime>=1000/30){drawTransferWave(time);waveLastTime=time}
- if(!waveMotion.matches)waveFrame=requestAnimationFrame(tickTransferWave);
+ if(!waveMotion.matches&&q('transferPanel').dataset.state!=='ready')waveFrame=requestAnimationFrame(tickTransferWave);
 }
 function updateTransferWave(){
  if(!waveCanDraw()){stopTransferWave();return}
  q('transferTrack').classList.add('wave-active');
- if(waveMotion.matches){
+ if(waveMotion.matches||q('transferPanel').dataset.state==='ready'){
   if(waveFrame)cancelAnimationFrame(waveFrame);waveFrame=0;drawTransferWave(0);
  }else if(!waveFrame){waveLastTime=-Infinity;waveFrame=requestAnimationFrame(tickTransferWave)}
 }
@@ -270,7 +271,7 @@ function paintDownload(){
  btn.hidden=busy;const blocked=kind==='conflict'||kind==='installedNoLaunch';btn.setAttribute('aria-disabled',String(!available||blocked));
  btn.textContent=!available?'غير متاح للتنزيل':kind==='conflict'?'نسخة مختلفة التوقيع':kind==='installedNoLaunch'?'مثبّت':kind==='installed'?'فتح التطبيق':ready?(kind==='update'?'تثبيت التحديث':'تثبيت التطبيق'):failed?'إعادة المحاولة':kind==='update'?'تحديث التطبيق':'تنزيل التطبيق';
  panel.hidden=!(available&&nativeDownloads&&(busy||((ready||failed)&&!['installed','installedNoLaunch','conflict'].includes(kind))));
- panel.dataset.state=state;cancel.hidden=!busy||state==='unknown';track.hidden=failed;
+ panel.dataset.state=state;cancel.hidden=(!busy&&!ready)||state==='unknown';setText(cancel,ready?'حذف ملف التنزيل':'إلغاء التنزيل');if(ready&&typeof nativeDownloads?.discard!=='function')cancel.hidden=true;track.hidden=failed;
  if(available&&!nativeDownloads){btn.href=a.apk; btn.target='_blank'; original.href=a.apk;original.target='_blank';original.hidden=false;setText(q('downloadNote'),'يتم التنزيل عبر المتصفح في هذه المعاينة. التقدم الحقيقي متاح داخل تطبيق Android.');}
  else{btn.removeAttribute('href');original.removeAttribute('href');original.hidden=true;btn.setAttribute('role','button');btn.tabIndex=available&&!blocked?0:-1;
  let msg=kind==='conflict'?'توقيع النسخة الموجودة مختلف. لن نحذفها أو نستبدلها.':kind==='installed'||kind==='installedNoLaunch'?'أحدث إصدار معروف مثبّت على جهازك.':!available?'معاينة فقط؛ لم يُضف رابط APK لهذا التطبيق بعد.':ready?'اكتمل الملف. اضغط تثبيت التطبيق لفتح تأكيد Android.':busy?(state==='unknown'?'تعذر قراءة الحالة مؤقتًا؛ سنعيد التحقق.':'يمكنك الرجوع إلى المتجر، وسيستمر التنزيل في الخلفية.'):failed?(t.message||'تعذر التنزيل. يمكنك إعادة المحاولة.'):kind==='update'?'يتوفر إصدار أحدث متوافق مع توقيع النسخة المثبتة.':kind==='unverified'?'تنزيل مباشر. لم تتوفر بيانات موثقة لمقارنة الإصدار مسبقاً.':'تنزيل مباشر داخل المتجر.';
@@ -297,7 +298,7 @@ q('dialogDownload').onclick=e=>{
  const kind=t?.app?.kind;if(kind==='installed')nativeAction('open');else if(kind==='conflict'||kind==='installedNoLaunch')return;else if(t?.state==='ready')nativeAction('install');else nativeAction('start');
 };
 q('dialogDownload').addEventListener('keydown',e=>{if(nativeDownloads&&(e.key==='Enter'||e.key===' ')){e.preventDefault();q('dialogDownload').click()}});
-q('transferCancel').onclick=()=>nativeAction('cancel');
+q('transferCancel').onclick=()=>{if(q('transferPanel').dataset.state==='ready'){if(confirm('حذف ملف APK المحمّل من المتجر؟ لن يُحذف التطبيق المثبّت.'))nativeAction('discard');}else nativeAction('cancel');};
  q('removeApp').onclick=()=>{if(currentApp&&!q('removeApp').hidden&&typeof nativeDownloads?.uninstall==='function')nativeAction('uninstall')};
 if(nativeDownloads){refreshTransfers();setInterval(()=>{if(!document.hidden)refreshTransfers()},850);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshTransfers()})}
 q('detailShare').onclick=async()=>{if(!currentApp||currentApp.previewOnly)return;const a=currentApp;try{if(navigator.share){await navigator.share({title:a.name,url:a.apk});return}if(navigator.clipboard){await navigator.clipboard.writeText(a.apk);q('detailShareMessage').textContent='تم نسخ الرابط';return}}catch(e){if(e.name==='AbortError')return}prompt('رابط التطبيق',a.apk)};

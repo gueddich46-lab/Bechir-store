@@ -202,7 +202,37 @@ public class MainActivity extends Activity {
             appCache.put(i,r);return r;
         }
         private JSONObject merged(int i){
-            JSONObject s=status(i);try{s.put("app",appState(i,false));}catch(Exception ignored){}return s;
+            JSONObject s=status(i), app=appState(i,false);
+            if("ready".equals(s.optString("state"))){
+                String kind=app.optString("kind");
+                long transferId=id(i);
+                String seen="installed_seen_"+catalog.transferKey(i);
+                if("installed".equals(kind)||"installedNoLaunch".equals(kind)){
+                    if(prefs.getLong(seen,-1)!=transferId)prefs.edit().putLong(seen,transferId).apply();
+                }else if("available".equals(kind)&&prefs.getLong(seen,-1)==transferId){
+                    // A verified installed version was observed; the app has since been removed.
+                    // Remove only the store's own cached download, never user files.
+                    if(removeTransfer(i))s=object("idle",0,-1,"");
+                }
+            }
+            try{s.put("app",app);}catch(Exception ignored){}return s;
+        }
+        private boolean removeTransfer(int i){
+            long transferId=id(i);
+            if(transferId<0)return false;
+            File f=file(i);
+            try{
+                manager.remove(transferId);
+                if(f!=null&&f.isFile()&&!f.delete())return false;
+                validated.remove(transferId);
+                return prefs.edit().remove(idKey(i)).remove(nameKey(i)).remove("installed_seen_"+catalog.transferKey(i)).commit();
+            }catch(Exception e){return false;}
+        }
+        @JavascriptInterface public synchronized String discard(int i){
+            if(!validIndex(i))return response(object("idle",0,-1,""),"");
+            if(!"ready".equals(status(i).optString("state")))return response(merged(i),"الملف غير جاهز للحذف.");
+            if(!removeTransfer(i))return response(merged(i),"تعذر حذف ملف التنزيل.");
+            return response(merged(i),"تم حذف ملف التنزيل من المتجر.");
         }
         @JavascriptInterface public synchronized String uninstall(int i){
             if(!validIndex(i))return response(object("idle",0,-1,""),"");
@@ -271,7 +301,7 @@ public class MainActivity extends Activity {
                 if(st==DownloadManager.STATUS_FAILED)return object("failed",bytes,total,failure(cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))));
                 if(st==DownloadManager.STATUS_SUCCESSFUL){
                     File f=file(i);
-                    if(f==null||!f.isFile()||f.length()==0)return object("failed",0,-1,"الملف لم يعد موجوداً.");
+                    if(f==null||!f.isFile()||f.length()==0){removeTransfer(i);return object("idle",0,-1,"");}
                     // Validate the downloaded archive once; Android's installer independently verifies signing.
                     Boolean ok=validated.get(transferId);
                     if(ok==null) {
