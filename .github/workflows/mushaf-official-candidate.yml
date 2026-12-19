@@ -38,12 +38,31 @@ jobs:
           python3 -m pip install Pillow
           python3 bechir-mushaf-android/scripts/prepare_candidate.py "$RUNNER_TEMP/original/app-debug.apk"
           node bechir-mushaf-android/scripts/test-interactive.cjs
-      - name: Render existing approved icon
+      - name: Obtain pinned scholar-reviewed Tajweed source
+        uses: actions/checkout@v4
+        with:
+          repository: quran-ws/quran-tajweed
+          ref: '18efc6e299a54d3ac36ec293f09dab634b3a4719'
+          path: tajweed-src
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '9.15.0'
+          run_install: false
+      - name: Verify exact Hafs text and render optional large reading mode
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq librsvg2-bin fonts-noto-core
-          mkdir -p bechir-mushaf-android/app/src/main/res/drawable-nodpi
-          rsvg-convert -w 432 -h 432 bechir-mushaf-android/icon-source.svg -o bechir-mushaf-android/app/src/main/res/drawable-nodpi/app_icon.png
+          pnpm --dir tajweed-src install --frozen-lockfile --ignore-scripts
+          pnpm --dir tajweed-src --filter @quran.ws/tajweed build
+          curl --fail --location --retry 3 'https://raw.githubusercontent.com/quran-ws/quran-text/c5b9936a1cb76d7d206d5a6b6e5c091c58205b6b/data/mushaf/hafs.json' -o "$RUNNER_TEMP/hafs.json"
+          node bechir-mushaf-android/scripts/prepare_large_reader.mjs tajweed-src "$RUNNER_TEMP/hafs.json" bechir-mushaf-android/app/src/main/assets/large-reader-data.js
+      - name: Use exact store icon and verify Quran font coverage
+        run: |
+          curl --fail --location --retry 3 'https://github.com/silnrsi/font-scheherazade/releases/download/v4.500/ScheherazadeNew-4.500.zip' -o "$RUNNER_TEMP/quran-font.zip"
+          python3 -m pip install fonttools
+          python3 bechir-mushaf-android/scripts/prepare_reader_resources.py "$RUNNER_TEMP/quran-font.zip" tajweed-src
       - name: Build unsigned release
         working-directory: bechir-mushaf-android
         run: gradle :app:assembleRelease --no-daemon --stacktrace
@@ -65,19 +84,19 @@ jobs:
           BT="$ANDROID_HOME/build-tools/35.0.0"
           mkdir -p candidate
           RAW=bechir-mushaf-android/app/build/outputs/apk/release/app-release-unsigned.apk
-          APK=candidate/BECHIR-MUSHAF-1.2.0-SIGNED.apk
+          APK=candidate/BECHIR-MUSHAF-1.3.0-SIGNED.apk
           "$BT/zipalign" -f -P 16 4 "$RAW" "$RUNNER_TEMP/aligned.apk"
           "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$ALIAS" --ks-pass env:KS_PASS --key-pass env:KEY_PASS --out "$APK" "$RUNNER_TEMP/aligned.apk"
           "$BT/apksigner" verify --verbose --print-certs "$APK" > candidate/SIGNATURE.txt
           SIGNER=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' candidate/SIGNATURE.txt | tr '[:upper:]' '[:lower:]')
           test "$SIGNER" = "${FP,,}"
           "$BT/aapt" dump badging "$APK" > candidate/PACKAGE.txt
-          grep -F "package: name='com.bechir.mushaf' versionCode='3' versionName='1.2.0'" candidate/PACKAGE.txt
+          grep -F "package: name='com.bechir.mushaf' versionCode='4' versionName='1.3.0'" candidate/PACKAGE.txt
           "$BT/zipalign" -c -P 16 4 "$APK"
           (cd candidate && sha256sum *.apk > SHA256.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: BECHIR-MUSHAF-1.2.0-SIGNED
+          name: BECHIR-MUSHAF-1.3.0-SIGNED
           path: candidate/
           if-no-files-found: error
           retention-days: 14
