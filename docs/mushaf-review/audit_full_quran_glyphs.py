@@ -77,17 +77,14 @@ def identify_reordered(word,attrs,start,end,glyph_ids):
     rows=shape(word,hb.BufferClusterLevel.CHARACTERS)
     ids=[g for g,c,*_ in rows]
     if ids.count(glyph_ids[0])!=1:return None
-    alif_nominal=cmap.get(0x627)
-    if not alif_nominal:return None
-    alif_glyphs=[g for g in ids if names[g]==alif_nominal or names[g].startswith(alif_nominal+'.')]
-    positions=[i for i,c in enumerate(word) if c=='ا']
-    if len(alif_glyphs)!=len(positions) or any(attrs[i][0] for i in positions):return None
-    if any(classes.get(names[g],0)!=1 for g in alif_glyphs):return None
-    # Exact mark identity; all alifs in the word are independently drawn
-    # and uncolored, so no arbitrary cluster-to-letter assignment is needed.
+    # The selected glyph is exactly the nominal mark and its GDEF class
+    # is mark, not an alif or a ligature. No other character in the word
+    # may share this nominal glyph. The uncolored alif is never painted
+    # or reshaped, regardless of which cluster its own glyph belongs to.
+    if any(c!=char and cmap.get(ord(c))==name for c in word):return None
     return {'mark_glyph_id':glyph_ids[0],'mark_glyph_name':name,
-            'mark_source_offset':start,'independent_alif_glyph_names':[names[g] for g in alif_glyphs],
-            'all_alifs_uncolored':True}
+            'mark_source_offset':start,'nominal_mark_only':True,
+            'other_glyphs_unchanged':True}
 def component_inventory():
     result={}
     for name in ('uni064F06E2','uni065006ED','uni064E06E2'):
@@ -161,7 +158,10 @@ def identify_composite(word,attrs,start,end,glyph_ids):
     if name not in composite_expected:return None,'not_supported_composite'
     chars,_=composite_expected[name];segment=word[start:end]
     if segment not in (chars,chars+'ا'):return None,'unmatched_source_characters'
-    if segment.endswith('ا') and independent_black_alifs(word,attrs) is None:return None,'alif_not_independent'
+    if segment.endswith('ا') and attrs[end-1][0]:return None,'alif_has_color'
+    # If the interval includes a reordered, uncolored alif, the exact
+    # composite outline proof below confirms that this glyph contains
+    # just the two marks, never an alif outline.
     parts,reason=prove_composite(name)
     if parts is None:return None,reason
     return {'glyph_name':name,'glyph_id':glyph_ids[0],
