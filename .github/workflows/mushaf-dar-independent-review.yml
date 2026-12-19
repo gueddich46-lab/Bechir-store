@@ -1,0 +1,33 @@
+name: Mushaf independent Dar source comparison (review only)
+on:
+  push:
+    branches: [mushaf-v1.4-tajweed-review]
+    paths:
+      - '.github/workflows/mushaf-dar-independent-review.yml'
+      - 'docs/mushaf-review/compare_independent_dar_source.py'
+permissions:
+  contents: read
+jobs:
+  compare-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read public reference files without altering them
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dar-reference" review-report
+          cd "$RUNNER_TEMP/dar-reference"
+          curl --fail --location --retry 2 --max-time 60 'https://github.com/cpfair/quran-tajweed/files/7281388/quran-uthmani.txt' -o old-uthmani.txt
+          curl --fail --location --retry 2 --max-time 60 'https://raw.githubusercontent.com/cpfair/quran-tajweed/496f71cd191da00fa2a37ded79dbbddb033bb0ad/output/tajweed.hafs.uthmani-pause-sajdah.json' -o older-annotations.json
+          curl --fail --location --retry 2 --max-time 60 'https://raw.githubusercontent.com/quran-ws/quran-tajweed/18efc6e299a54d3ac36ec293f09dab634b3a4719/editions/hafs-quran-text.json' -o modern-hafs.json
+      - name: Compare exact word offsets across all verses and 62 PDF observations
+        run: python3 docs/mushaf-review/compare_independent_dar_source.py "$RUNNER_TEMP/dar-reference" review-report/independent-source-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MUSHAF-INDEPENDENT-SOURCE-COMPARISON-ONLY
+          path: review-report/independent-source-report.json
+          retention-days: 7
+          if-no-files-found: error
