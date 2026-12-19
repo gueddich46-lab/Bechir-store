@@ -198,9 +198,13 @@ jobs:
               const ok=await evaluate(`(()=>{const p=document.getElementById('page');p.value=${page};p.dispatchEvent(new Event('change'));const row=document.querySelector('[data-ref="${ref}"]');const overlays=[...row.querySelectorAll('use[data-overlay]')];const base=overlays.every(u=>u.previousElementSibling&&u.previousElementSibling.getAttribute('transform')===u.getAttribute('transform'));const visible=overlays.every(u=>u.getBBox().width>0);document.getElementById('toggle').click();const hidden=overlays.every(u=>getComputedStyle(u).display==='none'&&getComputedStyle(u.previousElementSibling).fill==='rgb(23, 27, 25)');document.getElementById('toggle').click();return base&&visible&&hidden&&overlays.length===${number};})()`);
               assert(ok,ref);
             }
+            // Exact observed printed openings: every original glyph remains present.
+            for(const [page,ref,red,black] of [[305,'19:1',6,2],[483,'42:2',6,0]]){
+              assert(await evaluate(`(()=>{const p=document.getElementById('page');p.value=${page};p.dispatchEvent(new Event('change'));const row=document.querySelector('[data-ref="${ref}"]');const uses=[...row.querySelectorAll('use')];const visible=uses.every(u=>u.getBBox().width>0);const count=c=>uses.filter(u=>u.getAttribute('fill')===c).length;const matches=uses.length===${red+black}&&count('#9a1040')===${red}&&count('#171b19')===${black};document.getElementById('toggle').click();const mono=uses.every(u=>getComputedStyle(u).fill==='rgb(23, 27, 25)');document.getElementById('toggle').click();return visible&&matches&&mono;})()`),ref);
+            }
             for(const page of [1,282,604])assert(await evaluate(`(()=>{const p=document.getElementById('page');p.value=${page};p.dispatchEvent(new Event('change'));return document.body.dataset.page==='${page}'&&[...document.querySelectorAll('.ayah use')].some(u=>u.getBBox().width>0)})()`));
             assert(await evaluate("(()=>{let s=document.getElementById('size');s.value='52';s.dispatchEvent(new Event('input'));return getComputedStyle(document.querySelector('.ayah')).fontSize==='52px'})()"));
-            console.log(JSON.stringify({pages:result.pages,ayahs:result.ayahs,words:result.words,verified_overlays:result.count,overlay_refs:result.refs,zoom:'passed',monochrome_original_base:'passed',review_only:true}));
+            console.log(JSON.stringify({pages:result.pages,ayahs:result.ayahs,words:result.words,verified_overlays:result.count,overlay_refs:result.refs,printed_openings:'passed',zoom:'passed',monochrome_original_base:'passed',review_only:true}));
           }finally{ws.close()}
           JS
       - uses: actions/upload-artifact@v4
