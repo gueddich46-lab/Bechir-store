@@ -1,0 +1,127 @@
+{
+  "counts": {
+    "munfasil_retains_red": 234,
+    "silah_kubra_retains_red": 321
+  },
+  "uniqueTargetOffsets": 1110,
+  "silahStopMarkCounts": {
+    "none": 248,
+    "ۖ": 9,
+    "ۗ": 9,
+    "ۚ": 55
+  },
+  "reviewApproved": false,
+  "sourceInventoryCommit": "f57eb703c6fd52324fa08ca28f4e1269c4c94e9b",
+  "engineRevision": "18efc6e299a54d3ac36ec293f09dab634b3a4719",
+  "pdfSha256": "af68e20caa6282d0e2af2c05f5fd821c618be344eb1b6ab70efd5c9c1b9406d6",
+  "scope": "Mechanical check of all 555 overlapping spans, including exact source offsets, retained rule IDs and colors, and local orthographic context; visual sample only, not a full visual or independent scholarly review.",
+  "visualSamples": [
+    {
+      "ref": "104:3",
+      "word": "مَالَهُۥٓ",
+      "targetOffsets": [
+        22,
+        23
+      ],
+      "retainedRule": "madd-silah-kubra.1",
+      "printedPage": 601,
+      "pdfPage": 610,
+      "line": 8,
+      "observedFamily": "red"
+    },
+    {
+      "ref": "71:21",
+      "word": "وَوَلَدُهُۥٓ",
+      "targetOffsets": [
+        91,
+        92
+      ],
+      "retainedRule": "madd-silah-kubra.1",
+      "printedPage": 571,
+      "pdfPage": 580,
+      "line": 8,
+      "observedFamily": "red"
+    },
+    {
+      "ref": "57:11",
+      "word": "وَلَهُۥٓ",
+      "targetOffsets": [
+        77,
+        78
+      ],
+      "retainedRule": "madd-silah-kubra.1",
+      "printedPage": 538,
+      "pdfPage": 547,
+      "line": 15,
+      "observedFamily": "red"
+    },
+    {
+      "ref": "33:36",
+      "word": "وَرَسُولُهُۥٓ",
+      "targetOffsets": [
+        71,
+        72
+      ],
+      "retainedRule": "madd-silah-kubra.1",
+      "printedPage": 423,
+      "pdfPage": 432,
+      "line": 1,
+      "observedFamily": "red"
+    },
+    {
+      "ref": "28:63",
+      "word": "هَٰٓؤُلَآءِ",
+      "targetOffsets": [
+        54,
+        55
+      ],
+      "retainedRule": "madd-munfasil.5",
+      "printedPage": 393,
+      "pdfPage": 402,
+      "line": 5,
+      "observedFamily": "red"
+    },
+    {
+      "ref": "34:40",
+      "word": "أَهَٰٓؤُلَآءِ",
+      "targetOffsets": [
+        66,
+        67
+      ],
+      "retainedRule": "madd-munfasil.5",
+      "printedPage": 433,
+      "pdfPage": 442,
+      "line": 1,
+      "observedFamily": "red"
+    },
+    {
+      "ref": "49:6",
+      "word": "يَٰٓأَيُّهَا",
+      "targetOffsets": [
+        2,
+        3
+      ],
+      "retainedRule": "madd-munfasil.5",
+      "printedPage": 516,
+      "pdfPage": 525,
+      "line": 2,
+      "observedFamily": "red"
+    },
+    {
+      "ref": "76:27",
+      "word": "هَٰٓؤُلَآءِ",
+      "targetOffsets": [
+        8,
+        9
+      ],
+      "retainedRule": "madd-munfasil.5",
+      "printedPage": 580,
+      "pdfPage": 589,
+      "line": 2,
+      "observedFamily": "red"
+    }
+  ],
+  "proposedDisposition": "Retain existing red color and winning rule, do not restore the suppressed competing annotation. All decisions remain pending expert review.",
+  "uncoloredSpansStillRequiringSeparateReview": 66,
+  "candidateChanged": false
+}
