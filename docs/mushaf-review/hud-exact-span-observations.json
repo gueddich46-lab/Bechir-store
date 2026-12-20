@@ -1,0 +1,270 @@
+{
+  "reviewApproved": false,
+  "source": "User supplied scanned Dar Al-Maarifa tajweed PDF",
+  "pdfSha256": "af68e20caa6282d0e2af2c05f5fd821c618be344eb1b6ab70efd5c9c1b9406d6",
+  "method": "Visual comparison of the printed target color family, not exact RGB nor independent religious certification. PDF page offsets verified from printed page and verse context. No Quran text modification.",
+  "engineRevision": "18efc6e299a54d3ac36ec293f09dab634b3a4719",
+  "observations": [
+    {
+      "ref": "11:18",
+      "printedPage": 223,
+      "pdfPage": 232,
+      "line": 12,
+      "word": "أُوْلَٰٓئِكَ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 61,
+        "end": 66,
+        "focusStart": 63,
+        "focusEnd": 65
+      },
+      "targets": [
+        {
+          "offset": 63,
+          "char": "ٰ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 64,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "11:18",
+      "printedPage": 223,
+      "pdfPage": 232,
+      "line": 13,
+      "word": "هَٰٓؤُلَآءِ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 128,
+        "end": 133,
+        "focusStart": 130,
+        "focusEnd": 132
+      },
+      "targets": [
+        {
+          "offset": 130,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 131,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "11:44",
+      "printedPage": 226,
+      "pdfPage": 235,
+      "line": 12,
+      "word": "مَآءَكِ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 28,
+        "end": 33,
+        "focusStart": 30,
+        "focusEnd": 32
+      },
+      "targets": [
+        {
+          "offset": 30,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 31,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "11:44",
+      "printedPage": 226,
+      "pdfPage": 235,
+      "line": 12,
+      "word": "وَيَٰسَمَآءُ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 44,
+        "end": 49,
+        "focusStart": 46,
+        "focusEnd": 48
+      },
+      "targets": [
+        {
+          "offset": 46,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 47,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "11:44",
+      "printedPage": 226,
+      "pdfPage": 235,
+      "line": 13,
+      "word": "ٱلۡمَآءُ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 72,
+        "end": 77,
+        "focusStart": 74,
+        "focusEnd": 76
+      },
+      "targets": [
+        {
+          "offset": 74,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 75,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "11:78",
+      "printedPage": 230,
+      "pdfPage": 239,
+      "line": 8,
+      "word": "وَجَآءَهُۥ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 2,
+        "end": 7,
+        "focusStart": 4,
+        "focusEnd": 6
+      },
+      "targets": [
+        {
+          "offset": 4,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 5,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "11:78",
+      "printedPage": 230,
+      "pdfPage": 239,
+      "line": 9,
+      "word": "هَٰٓؤُلَآءِ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 115,
+        "end": 120,
+        "focusStart": 117,
+        "focusEnd": 119
+      },
+      "targets": [
+        {
+          "offset": 117,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 118,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "11:109",
+      "printedPage": 234,
+      "pdfPage": 243,
+      "line": 1,
+      "word": "هَٰٓؤُلَآءِۚ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 47,
+        "end": 52,
+        "focusStart": 49,
+        "focusEnd": 51
+      },
+      "targets": [
+        {
+          "offset": 49,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 50,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "11:109",
+      "printedPage": 234,
+      "pdfPage": 243,
+      "line": 2,
+      "word": "ءَابَآؤُهُم",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 96,
+        "end": 101,
+        "focusStart": 98,
+        "focusEnd": 100
+      },
+      "targets": [
+        {
+          "offset": 98,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 99,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    }
+  ]
+}
