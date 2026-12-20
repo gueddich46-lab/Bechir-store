@@ -1,0 +1,151 @@
+{
+  "reviewApproved": false,
+  "source": "User supplied scanned Dar Al-Maarifa tajweed PDF",
+  "pdfSha256": "af68e20caa6282d0e2af2c05f5fd821c618be344eb1b6ab70efd5c9c1b9406d6",
+  "method": "Visual comparison of the printed target color family, not exact RGB nor independent religious certification. PDF page offsets verified from printed page and verse context. No Quran text modification.",
+  "engineRevision": "18efc6e299a54d3ac36ec293f09dab634b3a4719",
+  "observations": [
+    {
+      "ref": "71:21",
+      "printedPage": 571,
+      "pdfPage": 580,
+      "line": 8,
+      "word": "مَالُهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 77,
+        "end": 80,
+        "focusStart": 79,
+        "focusEnd": 80
+      },
+      "targets": [
+        {
+          "offset": 79,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "76:27",
+      "printedPage": 580,
+      "pdfPage": 589,
+      "line": 2,
+      "word": "هَٰٓؤُلَآءِ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 12,
+        "end": 17,
+        "focusStart": 14,
+        "focusEnd": 16
+      },
+      "targets": [
+        {
+          "offset": 14,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 15,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "76:27",
+      "printedPage": 580,
+      "pdfPage": 589,
+      "line": 2,
+      "word": "وَرَآءَهُمۡ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 57,
+        "end": 62,
+        "focusStart": 59,
+        "focusEnd": 61
+      },
+      "targets": [
+        {
+          "offset": 59,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 60,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "83:32",
+      "printedPage": 588,
+      "pdfPage": 597,
+      "line": 14,
+      "word": "هَٰٓؤُلَآءِ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 41,
+        "end": 46,
+        "focusStart": 43,
+        "focusEnd": 45
+      },
+      "targets": [
+        {
+          "offset": 43,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 44,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    }
+  ],
+  "scope": {
+    "surahStart": 67,
+    "surahEnd": 114,
+    "versesAnalyzed": 995,
+    "candidateFilter": "Non-overlapping disputed madd-muttasil and madd-silah spans only; not certification of all tajweed rules."
+  },
+  "excludedObservations": [
+    {
+      "ref": "104:3",
+      "printedPage": 601,
+      "pdfPage": 610,
+      "line": 8,
+      "word": "أَخۡلَدَهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 33,
+        "end": 36,
+        "focusStart": 35,
+        "focusEnd": 36
+      },
+      "proposedTargets": [
+        {
+          "offset": 35,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "black",
+      "reason": "The small waw appears black in supplied printed source at verse end. Retain baseline and refer to qualified reviewer; no automatic color change."
+    }
+  ]
+}
