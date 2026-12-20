@@ -1,0 +1,55 @@
+{
+  "reviewApproved": false,
+  "source": "User supplied scanned Dar Al-Maarifa tajweed PDF",
+  "pdfSha256": "af68e20caa6282d0e2af2c05f5fd821c618be344eb1b6ab70efd5c9c1b9406d6",
+  "method": "Visual comparison of the printed target color family, not exact RGB nor independent religious certification. PDF page offsets verified from printed page and verse context. No Quran text modification.",
+  "engineRevision": "18efc6e299a54d3ac36ec293f09dab634b3a4719",
+  "observations": [
+    {
+      "ref": "27:21",
+      "printedPage": 378,
+      "pdfPage": 387,
+      "line": 13,
+      "word": "لَأُعَذِّبَنَّهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 14,
+        "end": 17,
+        "focusStart": 16,
+        "focusEnd": 17
+      },
+      "targets": [
+        {
+          "offset": 16,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "27:57",
+      "printedPage": 382,
+      "pdfPage": 391,
+      "line": 3,
+      "word": "ٱمۡرَأَتَهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 44,
+        "end": 47,
+        "focusStart": 46,
+        "focusEnd": 47
+      },
+      "targets": [
+        {
+          "offset": 46,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    }
+  ]
+}
