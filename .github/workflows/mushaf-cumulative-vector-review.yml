@@ -1,0 +1,61 @@
+name: Mushaf cumulative full vector preview (review only)
+on:
+  push:
+    branches: [mushaf-v1.4-tajweed-review]
+    paths:
+      - '.github/workflows/mushaf-cumulative-vector-review.yml'
+      - 'docs/mushaf-review/remaining-inventory/build-cumulative-vector-review.py'
+      - 'docs/mushaf-review/remaining-inventory/test-cumulative-vector-review.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download pinned original and cumulative review evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/base" "$RUNNER_TEMP/scoped" "$RUNNER_TEMP/prior" "$RUNNER_TEMP/geometry" preview audit
+          gh run download 50520492116 -R "$GITHUB_REPOSITORY" -n BECHIR-MUSHAF-1.3.0-SIGNED -D "$RUNNER_TEMP/base"
+          (cd "$RUNNER_TEMP/base" && sha256sum -c SHA256.txt)
+          gh run download 50549312333 -R "$GITHUB_REPOSITORY" -n MUSHAF-MISSING-RULES-AUDIT-NOT-FOR-RELEASE -D "$RUNNER_TEMP/scoped"
+          gh run download 50665908268 -R "$GITHUB_REPOSITORY" -n MUSHAF-FULL-QURAN-TARGETED-EXACT-REVIEW-ONLY -D "$RUNNER_TEMP/prior"
+          gh run download 50670646131 -R "$GITHUB_REPOSITORY" -n MUSHAF-PROPOSED-GLYPH-REVIEW-ONLY -D "$RUNNER_TEMP/geometry"
+      - name: Build before and after and compare all vector geometry
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/glyph-venv"
+          "$RUNNER_TEMP/glyph-venv/bin/pip" install 'uharfbuzz==0.49.0' 'fonttools==4.55.3' 'skia-pathops==0.9.2'
+          "$RUNNER_TEMP/glyph-venv/bin/python" docs/mushaf-review/remaining-inventory/build-cumulative-vector-review.py bechir-mushaf-android/scripts/build_scoped_color_review.py "$RUNNER_TEMP/base/BECHIR-MUSHAF-1.3.0-SIGNED.apk" "$RUNNER_TEMP/scoped/scoped-glyph-audit.json" "$RUNNER_TEMP/prior/full-quran-targeted-review-candidate.json" docs/mushaf-review/remaining-inventory/uncolored-proposed-patch-audit.json "$RUNNER_TEMP/geometry/proposed-glyph-geometry.json" preview/cumulative-vector-review.html audit/full-vector-review.json | tee audit/build-summary.txt
+      - name: Test cumulative pages on phone and tablet viewports
+        run: |
+          set -euo pipefail
+          python -m http.server 8765 --bind 127.0.0.1 --directory preview > "$RUNNER_TEMP/server.log" 2>&1 &
+          server=$!
+          curl --fail --retry 5 --retry-connrefused http://127.0.0.1:8765/cumulative-vector-review.html -o /dev/null
+          google-chrome --headless --no-sandbox --disable-gpu --disable-background-networking --no-first-run --window-size=390,844 --user-data-dir="$RUNNER_TEMP/chrome-cumulative" --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 http://127.0.0.1:8765/cumulative-vector-review.html > "$RUNNER_TEMP/chrome.log" 2>&1 &
+          chrome=$!
+          trap 'kill "$chrome" "$server" 2>/dev/null || true' EXIT
+          timeout 360s node docs/mushaf-review/remaining-inventory/test-cumulative-vector-review.mjs audit/full-vector-review.json | tee audit/browser-summary.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: MUSHAF-CUMULATIVE-FULL-VECTOR-REVIEW-ONLY
+          path: |
+            preview/
+            audit/
+          retention-days: 14
+          if-no-files-found: error
