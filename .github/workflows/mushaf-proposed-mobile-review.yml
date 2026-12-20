@@ -44,6 +44,7 @@ jobs:
           set -euo pipefail
           python -m http.server 8765 --bind 127.0.0.1 --directory preview > "$RUNNER_TEMP/server.log" 2>&1 &
           server=$!
+          curl --fail --retry 5 --retry-connrefused http://127.0.0.1:8765/proposed-mobile-review.html -o /dev/null
           google-chrome --headless --no-sandbox --disable-gpu --disable-background-networking --no-first-run --window-size=390,844 --user-data-dir="$RUNNER_TEMP/chrome-proposed" --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 http://127.0.0.1:8765/proposed-mobile-review.html > "$RUNNER_TEMP/chrome.log" 2>&1 &
           chrome=$!
           trap 'kill "$chrome" "$server" 2>/dev/null || true' EXIT

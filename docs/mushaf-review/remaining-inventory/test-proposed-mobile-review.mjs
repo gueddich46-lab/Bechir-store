@@ -8,8 +8,8 @@ let id=0;const pending=new Map();ws.addEventListener('message',e=>{const m=JSON.
 async function call(method,params={}){const n=++id;return new Promise((r,j)=>{const t=setTimeout(()=>j(Error('CDP timeout')),15000);pending.set(n,x=>{clearTimeout(t);if(x.error)j(Error(JSON.stringify(x.error)));else r(x.result)});ws.send(JSON.stringify({id:n,method,params}))})}
 async function evalJS(expression){const r=await call('Runtime.evaluate',{expression,returnByValue:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value}
 try{
-  for(let i=0;i<100;i++){if(await evalJS("document.body.dataset.ready==='1'"))break;await sleep(200)}
-  assert(await evalJS("document.body.dataset.ready==='1'"));
+  for(let i=0;i<100;i++){try{if(await evalJS("document.body?.dataset.ready==='1'"))break}catch{}await sleep(200)}
+  assert(await evalJS("document.body?.dataset.ready==='1'"));
   const summary=await evalJS("({verses:d.entries.length,targets:d.entries.reduce((n,e)=>n+e.targets,0)})");
   assert.deepEqual(summary,{verses:58,targets:66});
   const checked=[];
