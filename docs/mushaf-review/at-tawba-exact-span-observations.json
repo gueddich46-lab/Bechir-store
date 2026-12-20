@@ -1,0 +1,194 @@
+{
+  "reviewApproved": false,
+  "source": "User supplied scanned Dar Al-Maarifa tajweed PDF",
+  "pdfSha256": "af68e20caa6282d0e2af2c05f5fd821c618be344eb1b6ab70efd5c9c1b9406d6",
+  "method": "Visual comparison of the printed target color family, not exact RGB nor independent religious certification. PDF page offsets verified from printed page and verse context. No Quran text modification.",
+  "engineRevision": "18efc6e299a54d3ac36ec293f09dab634b3a4719",
+  "observations": [
+    {
+      "ref": "9:23",
+      "printedPage": 190,
+      "pdfPage": 199,
+      "line": 3,
+      "word": "ءَابَآءَكُمۡ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 55,
+        "end": 60,
+        "focusStart": 57,
+        "focusEnd": 59
+      },
+      "targets": [
+        {
+          "offset": 57,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 58,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "9:23",
+      "printedPage": 190,
+      "pdfPage": 199,
+      "line": 4,
+      "word": "أَوۡلِيَآءَ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 88,
+        "end": 93,
+        "focusStart": 90,
+        "focusEnd": 92
+      },
+      "targets": [
+        {
+          "offset": 90,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 91,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "9:23",
+      "printedPage": 190,
+      "pdfPage": 199,
+      "line": 5,
+      "word": "فَأُوْلَٰٓئِكَ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 177,
+        "end": 182,
+        "focusStart": 179,
+        "focusEnd": 181
+      },
+      "targets": [
+        {
+          "offset": 179,
+          "char": "ٰ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 180,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "9:28",
+      "printedPage": 191,
+      "pdfPage": 200,
+      "line": 5,
+      "word": "شَآءَۚ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 205,
+        "end": 210,
+        "focusStart": 207,
+        "focusEnd": 209
+      },
+      "targets": [
+        {
+          "offset": 207,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 208,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "9:59",
+      "printedPage": 196,
+      "pdfPage": 205,
+      "line": 8,
+      "word": "وَرَسُولُهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 59,
+        "end": 62,
+        "focusStart": 61,
+        "focusEnd": 62
+      },
+      "targets": [
+        {
+          "offset": 61,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "9:84",
+      "printedPage": 200,
+      "pdfPage": 209,
+      "line": 11,
+      "word": "وَرَسُولِهِۦ",
+      "span": {
+        "ruleId": "madd-silah-sughra.2",
+        "start": 124,
+        "end": 127,
+        "focusStart": 126,
+        "focusEnd": 127
+      },
+      "targets": [
+        {
+          "offset": 126,
+          "char": "ۦ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.2"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "9:114",
+      "printedPage": 205,
+      "pdfPage": 214,
+      "line": 8,
+      "word": "أَنَّهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 122,
+        "end": 125,
+        "focusStart": 124,
+        "focusEnd": 125
+      },
+      "targets": [
+        {
+          "offset": 124,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    }
+  ]
+}
