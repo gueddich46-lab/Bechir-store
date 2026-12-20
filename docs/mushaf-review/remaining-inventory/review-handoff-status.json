@@ -124,5 +124,12 @@
     }
   ],
   "reviewDecisions": "all_pending",
-  "notes": "8 visual samples only for overlapping spans; not a full Quran religious audit; no release changes."
+  "notes": "8 visual samples only for overlapping spans; not a full Quran religious audit; no release changes.",
+  "userReportedTest": {
+    "date": "2026-12-20",
+    "quote": "الاوضاع تعمل",
+    "status": "partial-user-confirmation",
+    "device": "unspecified",
+    "scope": "modes reported working; exact modes, zoom, rotation and navigation not independently confirmed"
+  }
 }
