@@ -1,0 +1,1494 @@
+{
+  "reviewApproved": false,
+  "sourceInventoryCommit": "f57eb703c6fd52324fa08ca28f4e1269c4c94e9b",
+  "engineRevision": "18efc6e299a54d3ac36ec293f09dab634b3a4719",
+  "pdfSha256": "af68e20caa6282d0e2af2c05f5fd821c618be344eb1b6ab70efd5c9c1b9406d6",
+  "scope": "Manual visual comparison of all 66 inventory spans to the pinned scanned reference, in two batches (14 + 52). Seven red observations include two overlapping annotations on the same qaf. Color-family observation and exact text offset validation only; no scholarly approval, no engine or release modifications.",
+  "counts": {
+    "د→ت": 45,
+    "ت→ط": 7,
+    "ذ→ظ": 2,
+    "ث→ذ": 1,
+    "ت→د": 2,
+    "ب→م": 1,
+    "opening-letter-madd": 6,
+    "opening-letter-overlap": 1,
+    "verse-final-silah": 1
+  },
+  "uniqueTargetOffsets": 71,
+  "visualSampleCount": 66,
+  "rows": [
+    {
+      "ref": "2:233",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "أَرَدتُّمۡ",
+      "candidate": [
+        [
+          425,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 37,
+        "pdfPage": 46,
+        "line": 14,
+        "observedFamily": "gray"
+      }
+    },
+    {
+      "ref": "2:256",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "قَد",
+      "candidate": [
+        [
+          31,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 42,
+        "pdfPage": 51,
+        "line": 13,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "3:69",
+      "rule": "mutamathilain-idgham-kamil.34",
+      "word": "وَدَّت",
+      "candidate": [
+        [
+          5,
+          "ت",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "ت→ط",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 58,
+        "pdfPage": 67,
+        "line": 13,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "3:72",
+      "rule": "mutamathilain-idgham-kamil.34",
+      "word": "وَقَالَت",
+      "candidate": [
+        [
+          7,
+          "ت",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "ت→ط",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 59,
+        "pdfPage": 68,
+        "line": 2,
+        "observedFamily": "gray"
+      }
+    },
+    {
+      "ref": "3:122",
+      "rule": "mutamathilain-idgham-kamil.34",
+      "word": "هَمَّت",
+      "candidate": [
+        [
+          10,
+          "ت",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "ت→ط",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 66,
+        "pdfPage": 75,
+        "line": 1,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "3:194",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "وَعَدتَّنَا",
+      "candidate": [
+        [
+          28,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 75,
+        "pdfPage": 84,
+        "line": 14,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "4:20",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "أَرَدتُّمُ",
+      "candidate": [
+        [
+          11,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 81,
+        "pdfPage": 90,
+        "line": 1,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "4:64",
+      "rule": "mutamathilain-idgham-kamil.33",
+      "word": "إِذ",
+      "candidate": [
+        [
+          86,
+          "ذ",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "ذ→ظ",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 88,
+        "pdfPage": 97,
+        "line": 11,
+        "observedFamily": "gray"
+      }
+    },
+    {
+      "ref": "4:89",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "وَجَدتُّمُوهُمۡۖ",
+      "candidate": [
+        [
+          204,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 92,
+        "pdfPage": 101,
+        "line": 7,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "4:113",
+      "rule": "mutamathilain-idgham-kamil.34",
+      "word": "لَهَمَّت",
+      "candidate": [
+        [
+          55,
+          "ت",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "ت→ط",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 96,
+        "pdfPage": 105,
+        "line": 12,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "5:89",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "عَقَّدتُّمُ",
+      "candidate": [
+        [
+          90,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 122,
+        "pdfPage": 131,
+        "line": 11,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "5:110",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "أَيَّدتُّكَ",
+      "candidate": [
+        [
+          102,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 126,
+        "pdfPage": 135,
+        "line": 3,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "6:94",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "لَقَد",
+      "candidate": [
+        [
+          216,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 139,
+        "pdfPage": 148,
+        "line": 15,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "7:44",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "وَجَدتُّم",
+      "candidate": [
+        [
+          111,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 156,
+        "pdfPage": 165,
+        "line": 2,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "7:176",
+      "rule": "mutamathilain-idgham-kamil.37",
+      "word": "يَلۡهَثۚ",
+      "candidate": [
+        [
+          180,
+          "ث",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "ث→ذ",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 173,
+        "pdfPage": 182,
+        "line": 12,
+        "observedFamily": "gray"
+      }
+    },
+    {
+      "ref": "7:189",
+      "rule": "mutamathilain-idgham-kamil.35",
+      "word": "أَثۡقَلَت",
+      "candidate": [
+        [
+          180,
+          "ت",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "ت→د",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 175,
+        "pdfPage": 184,
+        "line": 5,
+        "observedFamily": "gray"
+      }
+    },
+    {
+      "ref": "8:42",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "تَوَاعَدتُّمۡ",
+      "candidate": [
+        [
+          113,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 182,
+        "pdfPage": 191,
+        "line": 6,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "8:56",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "عَٰهَدتَّ",
+      "candidate": [
+        [
+          15,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 184,
+        "pdfPage": 193,
+        "line": 6,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "9:1",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "عَٰهَدتُّم",
+      "candidate": [
+        [
+          60,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 187,
+        "pdfPage": 196,
+        "line": 2,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "9:4",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "عَٰهَدتُّم",
+      "candidate": [
+        [
+          22,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 187,
+        "pdfPage": 196,
+        "line": 8,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "9:5",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "وَجَدتُّمُوهُمۡ",
+      "candidate": [
+        [
+          78,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 187,
+        "pdfPage": 196,
+        "line": 11,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "9:7",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "عَٰهَدتُّمۡ",
+      "candidate": [
+        [
+          94,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 188,
+        "pdfPage": 197,
+        "line": 2,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "9:117",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "لَّقَد",
+      "candidate": [
+        [
+          5,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 205,
+        "pdfPage": 214,
+        "line": 12,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "10:89",
+      "rule": "mutamathilain-idgham-kamil.35",
+      "word": "أُجِيبَت",
+      "candidate": [
+        [
+          18,
+          "ت",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "ت→د",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 219,
+        "pdfPage": 228,
+        "line": 1,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "11:30",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "طَرَدتُّهُمۡۚ",
+      "candidate": [
+        [
+          48,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 225,
+        "pdfPage": 234,
+        "line": 3,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "11:34",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "أَرَدتُّ",
+      "candidate": [
+        [
+          36,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 225,
+        "pdfPage": 234,
+        "line": 10,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "11:42",
+      "rule": "mutamathilain-idgham-kamil.36",
+      "word": "ٱرۡكَب",
+      "candidate": [
+        [
+          108,
+          "ب",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "ب→م",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 226,
+        "pdfPage": 235,
+        "line": 9,
+        "observedFamily": "gray"
+      }
+    },
+    {
+      "ref": "12:32",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "رَٰوَدتُّهُۥ",
+      "candidate": [
+        [
+          63,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 239,
+        "pdfPage": 248,
+        "line": 4,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "12:47",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "حَصَدتُّمۡ",
+      "candidate": [
+        [
+          51,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 241,
+        "pdfPage": 250,
+        "line": 6,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "12:51",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "رَٰوَدتُّنَّ",
+      "candidate": [
+        [
+          32,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 241,
+        "pdfPage": 250,
+        "line": 12,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "12:51",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "رَٰوَدتُّهُۥ",
+      "candidate": [
+        [
+          189,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 241,
+        "pdfPage": 250,
+        "line": 14,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "14:22",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "وَوَعَدتُّكُمۡ",
+      "candidate": [
+        [
+          92,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 258,
+        "pdfPage": 267,
+        "line": 7,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "16:91",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "عَٰهَدتُّمۡ",
+      "candidate": [
+        [
+          40,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 277,
+        "pdfPage": 286,
+        "line": 8,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "16:94",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "صَدَدتُّمۡ",
+      "candidate": [
+        [
+          123,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 278,
+        "pdfPage": 287,
+        "line": 2,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "17:8",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "عُدتُّمۡ",
+      "candidate": [
+        [
+          44,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 283,
+        "pdfPage": 292,
+        "line": 1,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "17:74",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "كِدتَّ",
+      "candidate": [
+        [
+          37,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 289,
+        "pdfPage": 298,
+        "line": 13,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "18:36",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "رُّدِدتُّ",
+      "candidate": [
+        [
+          50,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 298,
+        "pdfPage": 307,
+        "line": 2,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "18:51",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "أَشۡهَدتُّهُمۡ",
+      "candidate": [
+        [
+          14,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 299,
+        "pdfPage": 308,
+        "line": 11,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "18:79",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "فَأَرَدتُّ",
+      "candidate": [
+        [
+          75,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 302,
+        "pdfPage": 311,
+        "line": 7,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "19:1",
+      "rule": "madd-lazim-harfi.1",
+      "word": "كٓهيعٓصٓ",
+      "candidate": [
+        [
+          0,
+          "ك",
+          "#9a1040"
+        ],
+        [
+          1,
+          "ٓ",
+          "#9a1040"
+        ]
+      ],
+      "group": "opening-letter-madd",
+      "disposition": "review-exception-and-madd-classification",
+      "visual": {
+        "printedPage": 305,
+        "pdfPage": 314,
+        "line": 3,
+        "observedFamily": "red"
+      }
+    },
+    {
+      "ref": "19:1",
+      "rule": "madd-lazim-harfi.1",
+      "word": "كٓهيعٓصٓ",
+      "candidate": [
+        [
+          4,
+          "ع",
+          "#9a1040"
+        ],
+        [
+          5,
+          "ٓ",
+          "#9a1040"
+        ]
+      ],
+      "group": "opening-letter-madd",
+      "disposition": "review-exception-and-madd-classification",
+      "visual": {
+        "printedPage": 305,
+        "pdfPage": 314,
+        "line": 3,
+        "observedFamily": "red"
+      }
+    },
+    {
+      "ref": "19:1",
+      "rule": "madd-lazim-harfi.1",
+      "word": "كٓهيعٓصٓ",
+      "candidate": [
+        [
+          6,
+          "ص",
+          "#9a1040"
+        ],
+        [
+          7,
+          "ٓ",
+          "#9a1040"
+        ]
+      ],
+      "group": "opening-letter-madd",
+      "disposition": "review-exception-and-madd-classification",
+      "visual": {
+        "printedPage": 305,
+        "pdfPage": 314,
+        "line": 3,
+        "observedFamily": "red"
+      }
+    },
+    {
+      "ref": "19:33",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "وُلِدتُّ",
+      "candidate": [
+        [
+          32,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 307,
+        "pdfPage": 316,
+        "line": 9,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "20:86",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "أَرَدتُّمۡ",
+      "candidate": [
+        [
+          155,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 317,
+        "pdfPage": 326,
+        "line": 13,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "26:22",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "عَبَّدتَّ",
+      "candidate": [
+        [
+          47,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 368,
+        "pdfPage": 377,
+        "line": 3,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "27:23",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "وَجَدتُّ",
+      "candidate": [
+        [
+          11,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 379,
+        "pdfPage": 388,
+        "line": 1,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "27:24",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "وَجَدتُّهَا",
+      "candidate": [
+        [
+          4,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 379,
+        "pdfPage": 388,
+        "line": 2,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "29:35",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "وَلَقَد",
+      "candidate": [
+        [
+          6,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 400,
+        "pdfPage": 409,
+        "line": 9,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "29:38",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "وَقَد",
+      "candidate": [
+        [
+          25,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 400,
+        "pdfPage": 409,
+        "line": 13,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "33:13",
+      "rule": "mutamathilain-idgham-kamil.34",
+      "word": "قَالَت",
+      "candidate": [
+        [
+          12,
+          "ت",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "ت→ط",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 419,
+        "pdfPage": 428,
+        "line": 10,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "37:56",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "كِدتَّ",
+      "candidate": [
+        [
+          22,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 448,
+        "pdfPage": 457,
+        "line": 3,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "40:8",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "وَعَدتَّهُمۡ",
+      "candidate": [
+        [
+          52,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 468,
+        "pdfPage": 477,
+        "line": 1,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "41:21",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "شَهِدتُّمۡ",
+      "candidate": [
+        [
+          34,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 479,
+        "pdfPage": 488,
+        "line": 1,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "42:2",
+      "rule": "madd-lazim-harfi.1",
+      "word": "عٓسٓقٓ",
+      "candidate": [
+        [
+          0,
+          "ع",
+          "#9a1040"
+        ],
+        [
+          1,
+          "ٓ",
+          "#9a1040"
+        ]
+      ],
+      "group": "opening-letter-madd",
+      "disposition": "review-exception-and-madd-classification",
+      "visual": {
+        "printedPage": 483,
+        "pdfPage": 492,
+        "line": 3,
+        "observedFamily": "red"
+      }
+    },
+    {
+      "ref": "42:2",
+      "rule": "madd-lazim-harfi.1",
+      "word": "عٓسٓقٓ",
+      "candidate": [
+        [
+          2,
+          "س",
+          "#9a1040"
+        ],
+        [
+          3,
+          "ٓ",
+          "#9a1040"
+        ]
+      ],
+      "group": "opening-letter-madd",
+      "disposition": "review-exception-and-madd-classification",
+      "visual": {
+        "printedPage": 483,
+        "pdfPage": 492,
+        "line": 3,
+        "observedFamily": "red"
+      }
+    },
+    {
+      "ref": "42:2",
+      "rule": "madd-lazim-harfi.1",
+      "word": "عٓسٓقٓ",
+      "candidate": [
+        [
+          4,
+          "ق",
+          "#9a1040"
+        ],
+        [
+          5,
+          "ٓ",
+          "#9a1040"
+        ]
+      ],
+      "group": "opening-letter-madd",
+      "disposition": "review-exception-and-madd-classification",
+      "visual": {
+        "printedPage": 483,
+        "pdfPage": 492,
+        "line": 3,
+        "observedFamily": "red"
+      }
+    },
+    {
+      "ref": "42:2",
+      "rule": "qalqalah-kubra.1",
+      "word": "عٓسٓقٓ",
+      "candidate": [
+        [
+          4,
+          "ق",
+          "#12a8f0"
+        ],
+        [
+          5,
+          "ٓ",
+          "#12a8f0"
+        ]
+      ],
+      "group": "opening-letter-overlap",
+      "disposition": "do-not-overlay-blue-without-review",
+      "visual": {
+        "printedPage": 483,
+        "pdfPage": 492,
+        "line": 3,
+        "observedFamily": "red"
+      }
+    },
+    {
+      "ref": "43:24",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "وَجَدتُّمۡ",
+      "candidate": [
+        [
+          49,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 491,
+        "pdfPage": 500,
+        "line": 3,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "43:39",
+      "rule": "mutamathilain-idgham-kamil.33",
+      "word": "إِذ",
+      "candidate": [
+        [
+          30,
+          "ذ",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "ذ→ظ",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 492,
+        "pdfPage": 501,
+        "line": 7,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "54:15",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "وَلَقَد",
+      "candidate": [
+        [
+          6,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 529,
+        "pdfPage": 538,
+        "line": 7,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "61:5",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "وَقَد",
+      "candidate": [
+        [
+          65,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 551,
+        "pdfPage": 560,
+        "line": 14,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "61:14",
+      "rule": "mutamathilain-idgham-kamil.34",
+      "word": "فَـَٔامَنَت",
+      "candidate": [
+        [
+          203,
+          "ت",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "ت→ط",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 552,
+        "pdfPage": 561,
+        "line": 14,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "61:14",
+      "rule": "mutamathilain-idgham-kamil.34",
+      "word": "وَكَفَرَت",
+      "candidate": [
+        [
+          252,
+          "ت",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "ت→ط",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 552,
+        "pdfPage": 561,
+        "line": 15,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "74:14",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "وَمَهَّدتُّ",
+      "candidate": [
+        [
+          7,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 575,
+        "pdfPage": 584,
+        "line": 14,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    },
+    {
+      "ref": "104:3",
+      "rule": "madd-silah-sughra.1",
+      "word": "أَخۡلَدَهُۥ",
+      "candidate": [
+        [
+          35,
+          "ۥ",
+          "#e8b830"
+        ]
+      ],
+      "group": "verse-final-silah",
+      "disposition": "retain-uncolored-pending-review",
+      "visual": {
+        "printedPage": 601,
+        "pdfPage": 610,
+        "line": 8,
+        "observedFamily": "black"
+      }
+    },
+    {
+      "ref": "109:4",
+      "rule": "mutamathilain-idgham-kamil.32",
+      "word": "عَبَدتُّمۡ",
+      "candidate": [
+        [
+          31,
+          "د",
+          "#a5a3a4"
+        ]
+      ],
+      "group": "different-letter-idgham-pattern",
+      "pair": "د→ت",
+      "disposition": "review-rule-classification-and-color",
+      "visual": {
+        "printedPage": 603,
+        "pdfPage": 612,
+        "line": 4,
+        "observedFamily": "gray"
+      },
+      "visualBatch": "second-52"
+    }
+  ],
+  "visualFamilyCounts": {
+    "gray": 58,
+    "red": 7,
+    "black": 1
+  },
+  "sourcePreviousVisualCommit": "3c2fdd8225953418e590bdbea90ef58060f693ed",
+  "remainingUnobservedSpans": 0
+}
