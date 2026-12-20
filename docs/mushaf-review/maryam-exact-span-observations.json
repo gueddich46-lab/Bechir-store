@@ -1,0 +1,61 @@
+{
+  "reviewApproved": false,
+  "source": "User supplied scanned Dar Al-Maarifa tajweed PDF",
+  "pdfSha256": "af68e20caa6282d0e2af2c05f5fd821c618be344eb1b6ab70efd5c9c1b9406d6",
+  "method": "Visual comparison of the printed target color family, not exact RGB nor independent religious certification. PDF page offsets verified from printed page and verse context. No Quran text modification.",
+  "engineRevision": "18efc6e299a54d3ac36ec293f09dab634b3a4719",
+  "observations": [
+    {
+      "ref": "19:35",
+      "printedPage": 307,
+      "pdfPage": 316,
+      "line": 12,
+      "word": "لَهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 102,
+        "end": 105,
+        "focusStart": 104,
+        "focusEnd": 105
+      },
+      "targets": [
+        {
+          "offset": 104,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "19:43",
+      "printedPage": 308,
+      "pdfPage": 317,
+      "line": 5,
+      "word": "جَآءَنِي",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 23,
+        "end": 28,
+        "focusStart": 25,
+        "focusEnd": 27
+      },
+      "targets": [
+        {
+          "offset": 25,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 26,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    }
+  ]
+}
