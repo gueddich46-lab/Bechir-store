@@ -1,0 +1,49 @@
+name: Mushaf explicit SVG color review (review only)
+on:
+  push:
+    branches: [mushaf-v1.4-tajweed-review]
+    paths:
+      - '.github/workflows/mushaf-paint-compatibility-review.yml'
+      - 'docs/mushaf-review/remaining-inventory/fix-full-review-svg-paint.py'
+      - 'docs/mushaf-review/remaining-inventory/test-full-review-svg-paint.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download verified cumulative review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/prior" preview audit
+          gh run download 50677405012 -R "$GITHUB_REPOSITORY" -n MUSHAF-CUMULATIVE-FULL-VECTOR-REVIEW-ONLY -D "$RUNNER_TEMP/prior"
+          echo "58c5745a788a83287ff81c85f428c80d7694e70546f679003b170d676818064e  $RUNNER_TEMP/prior/preview/cumulative-vector-review.html" | sha256sum -c -
+      - name: Keep all text and outlines identical; paint explicit glyph paths
+        run: |
+          set -euo pipefail
+          python docs/mushaf-review/remaining-inventory/fix-full-review-svg-paint.py "$RUNNER_TEMP/prior/preview/cumulative-vector-review.html" preview/BECHIR-MUSHAF-full-review-colors.html | tee audit/build-summary.txt
+      - name: Test actual rendered pixels and all palette switches
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/paint-venv"
+          "$RUNNER_TEMP/paint-venv/bin/pip" install 'playwright==1.51.0' 'pillow==11.1.0'
+          "$RUNNER_TEMP/paint-venv/bin/python" docs/mushaf-review/remaining-inventory/test-full-review-svg-paint.py "$(pwd)/preview/BECHIR-MUSHAF-full-review-colors.html" "$(pwd)/audit/page2.png" | tee audit/browser-summary.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: MUSHAF-FULL-EXPLICIT-COLOR-REVIEW-ONLY
+          path: |
+            preview/
+            audit/
+          retention-days: 14
+          if-no-files-found: error
