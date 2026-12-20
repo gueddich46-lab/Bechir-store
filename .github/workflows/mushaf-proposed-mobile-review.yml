@@ -1,0 +1,59 @@
+name: Mushaf proposed mobile preview (review only)
+on:
+  push:
+    branches: [mushaf-v1.4-tajweed-review]
+    paths:
+      - '.github/workflows/mushaf-proposed-mobile-review.yml'
+      - 'docs/mushaf-review/remaining-inventory/build-proposed-mobile-review.py'
+      - 'docs/mushaf-review/remaining-inventory/test-proposed-mobile-review.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download pinned original and prior diagnostic proof
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mushaf13" "$RUNNER_TEMP/prior" "$RUNNER_TEMP/geometry" preview audit
+          gh run download 50520492116 -R "$GITHUB_REPOSITORY" -n BECHIR-MUSHAF-1.3.0-SIGNED -D "$RUNNER_TEMP/mushaf13"
+          (cd "$RUNNER_TEMP/mushaf13" && sha256sum -c SHA256.txt)
+          gh run download 50665908268 -R "$GITHUB_REPOSITORY" -n MUSHAF-FULL-QURAN-TARGETED-EXACT-REVIEW-ONLY -D "$RUNNER_TEMP/prior"
+          gh run download 50670646131 -R "$GITHUB_REPOSITORY" -n MUSHAF-PROPOSED-GLYPH-REVIEW-ONLY -D "$RUNNER_TEMP/geometry"
+      - name: Build isolated review-only vector preview
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/glyph-venv"
+          "$RUNNER_TEMP/glyph-venv/bin/pip" install 'uharfbuzz==0.49.0' 'fonttools==4.55.3'
+          "$RUNNER_TEMP/glyph-venv/bin/python" docs/mushaf-review/remaining-inventory/build-proposed-mobile-review.py "$RUNNER_TEMP/mushaf13/BECHIR-MUSHAF-1.3.0-SIGNED.apk" "$RUNNER_TEMP/prior/full-quran-targeted-review-candidate.json" docs/mushaf-review/remaining-inventory/uncolored-proposed-patch-audit.json "$RUNNER_TEMP/geometry/proposed-glyph-geometry.json" preview/proposed-mobile-review.html | tee audit/build-summary.txt
+      - name: Exercise mobile viewport, night theme, monochrome, zoom and navigation
+        run: |
+          set -euo pipefail
+          python -m http.server 8765 --bind 127.0.0.1 --directory preview > "$RUNNER_TEMP/server.log" 2>&1 &
+          server=$!
+          google-chrome --headless --no-sandbox --disable-gpu --disable-background-networking --no-first-run --window-size=390,844 --user-data-dir="$RUNNER_TEMP/chrome-proposed" --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 http://127.0.0.1:8765/proposed-mobile-review.html > "$RUNNER_TEMP/chrome.log" 2>&1 &
+          chrome=$!
+          trap 'kill "$chrome" "$server" 2>/dev/null || true' EXIT
+          timeout 150s node docs/mushaf-review/remaining-inventory/test-proposed-mobile-review.mjs | tee audit/browser-summary.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: MUSHAF-PROPOSED-MOBILE-PREVIEW-REVIEW-ONLY
+          path: |
+            preview/
+            audit/
+          retention-days: 14
+          if-no-files-found: error
