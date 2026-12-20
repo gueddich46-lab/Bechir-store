@@ -1,0 +1,128 @@
+{
+  "reviewApproved": false,
+  "publicationApproved": false,
+  "physicalDeviceTest": false,
+  "sourceHead": "fbbd830ddfed48ffa03bfe4856b9cde9a7dc3767",
+  "created": "2026-12-20",
+  "auditRuns": {
+    "cumulative": 50665908268,
+    "glyph": 50670646131,
+    "responsive": 50672085850
+  },
+  "scope": {
+    "suppressedInventory": 882,
+    "previousVisual": 261,
+    "overlapContextOnly": 555,
+    "additionalFullVisual": 66,
+    "proposedSpans": 62,
+    "heldSpans": 4
+  },
+  "technical": {
+    "verses": 6236,
+    "priorTargets": 416,
+    "additionalTargets": 66,
+    "verifiedGlyphTargets": 66,
+    "responsiveChecks": 406,
+    "viewports": [
+      [
+        320,
+        568
+      ],
+      [
+        360,
+        800
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        600,
+        960
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        1280,
+        800
+      ]
+    ],
+    "physicalDevices": {
+      "androidPhone": "pending",
+      "lenovoK311": "pending"
+    }
+  },
+  "held": [
+    {
+      "ref": "19:1",
+      "rule": "madd-lazim-harfi.1",
+      "reason": "review-exception-and-madd-classification",
+      "targets": [
+        [
+          4,
+          "ع",
+          "#9a1040"
+        ],
+        [
+          5,
+          "ٓ",
+          "#9a1040"
+        ]
+      ]
+    },
+    {
+      "ref": "42:2",
+      "rule": "madd-lazim-harfi.1",
+      "reason": "review-exception-and-madd-classification",
+      "targets": [
+        [
+          0,
+          "ع",
+          "#9a1040"
+        ],
+        [
+          1,
+          "ٓ",
+          "#9a1040"
+        ]
+      ]
+    },
+    {
+      "ref": "42:2",
+      "rule": "qalqalah-kubra.1",
+      "reason": "do-not-overlay-blue-without-review",
+      "targets": [
+        [
+          4,
+          "ق",
+          "#12a8f0"
+        ],
+        [
+          5,
+          "ٓ",
+          "#12a8f0"
+        ]
+      ]
+    },
+    {
+      "ref": "104:3",
+      "rule": "madd-silah-sughra.1",
+      "reason": "retain-uncolored-pending-review",
+      "targets": [
+        [
+          35,
+          "ۥ",
+          "#e8b830"
+        ]
+      ]
+    }
+  ],
+  "reviewDecisions": "all_pending",
+  "notes": "8 visual samples only for overlapping spans; not a full Quran religious audit; no release changes."
+}
