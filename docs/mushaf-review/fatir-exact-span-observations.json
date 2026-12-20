@@ -1,0 +1,90 @@
+{
+  "reviewApproved": false,
+  "source": "User supplied scanned Dar Al-Maarifa tajweed PDF",
+  "pdfSha256": "af68e20caa6282d0e2af2c05f5fd821c618be344eb1b6ab70efd5c9c1b9406d6",
+  "method": "Visual comparison of the printed target color family, not exact RGB nor independent religious certification. PDF page offsets verified from printed page and verse context. No Quran text modification.",
+  "engineRevision": "18efc6e299a54d3ac36ec293f09dab634b3a4719",
+  "observations": [
+    {
+      "ref": "35:3",
+      "printedPage": 434,
+      "pdfPage": 443,
+      "line": 15,
+      "word": "ٱلسَّمَآءِ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 118,
+        "end": 123,
+        "focusStart": 120,
+        "focusEnd": 122
+      },
+      "targets": [
+        {
+          "offset": 120,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 121,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "35:11",
+      "printedPage": 435,
+      "pdfPage": 444,
+      "line": 14,
+      "word": "بِعِلۡمِهِۦۚ",
+      "span": {
+        "ruleId": "madd-silah-sughra.2",
+        "start": 138,
+        "end": 141,
+        "focusStart": 140,
+        "focusEnd": 141
+      },
+      "targets": [
+        {
+          "offset": 140,
+          "char": "ۦ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.2"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "35:15",
+      "printedPage": 436,
+      "pdfPage": 445,
+      "line": 10,
+      "word": "ٱلۡفُقَرَآءُ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 39,
+        "end": 44,
+        "focusStart": 41,
+        "focusEnd": 43
+      },
+      "targets": [
+        {
+          "offset": 41,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 42,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    }
+  ]
+}
