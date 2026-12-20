@@ -1,0 +1,77 @@
+{
+  "reviewApproved": false,
+  "engineRevision": "18efc6e299a54d3ac36ec293f09dab634b3a4719",
+  "reviewBranchCommit": "2981d0b0c7786c3a40e2b536a59098a9326512d4",
+  "successfulAuditRun": 50665908268,
+  "versesAnalyzed": 6236,
+  "scope": "All emitted spans suppressed by the previous review policy, including collateral suppression of other spans in the same ayah; not all tajweed spans, not independently certified. Status is mechanical, not a finding of incorrect recitation or color. No change to the candidate is made by this inventory.",
+  "counts": {
+    "same-visible-color-unverified-label": 234,
+    "documented": 261,
+    "overlapping-different-color": 321,
+    "uncolored": 66
+  },
+  "byRule": {
+    "madd-muttasil.1": {
+      "same-visible-color-unverified-label": 234,
+      "documented": 155
+    },
+    "madd-silah-sughra.2": {
+      "documented": 44,
+      "overlapping-different-color": 159
+    },
+    "madd-silah-sughra.1": {
+      "overlapping-different-color": 162,
+      "documented": 62,
+      "uncolored": 1
+    },
+    "mutamathilain-idgham-kamil.32": {
+      "uncolored": 45
+    },
+    "mutamathilain-idgham-kamil.34": {
+      "uncolored": 7
+    },
+    "mutamathilain-idgham-kamil.33": {
+      "uncolored": 2
+    },
+    "mutamathilain-idgham-kamil.37": {
+      "uncolored": 1
+    },
+    "mutamathilain-idgham-kamil.35": {
+      "uncolored": 2
+    },
+    "mutamathilain-idgham-kamil.36": {
+      "uncolored": 1
+    },
+    "madd-lazim-harfi.1": {
+      "uncolored": 6
+    },
+    "qalqalah-kubra.1": {
+      "uncolored": 1
+    }
+  },
+  "visualNotes": [
+    {
+      "ref": "19:1",
+      "printedPage": 305,
+      "pdfPage": 314,
+      "line": 3,
+      "observed": "Kaf, ayn and sad with marks appear dark red in printed source; ha and ya black; classification of ayn remains unresolved."
+    },
+    {
+      "ref": "42:2",
+      "printedPage": 483,
+      "pdfPage": 492,
+      "line": 3,
+      "observed": "Ayn, sin and qaf appear dark red; no blue visible on qaf. Do not apply a blue qalqalah annotation. Expert to confirm exact rule and color targets."
+    },
+    {
+      "ref": "104:3",
+      "printedPage": 601,
+      "pdfPage": 610,
+      "line": 8,
+      "observed": "Small waw appears black at verse end; retained unchanged in previous review."
+    }
+  ],
+  "next": "Review 321 overlaps for competing rules rather than restoring all; verify 234 same-color labels separately; review 58 suppressed idgham spans and the remaining 8 uncolored rule spans with qualified expert."
+}
