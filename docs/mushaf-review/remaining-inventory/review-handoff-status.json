@@ -54,7 +54,7 @@
       ]
     ],
     "physicalDevices": {
-      "androidPhone": "pending",
+      "androidPhone": "partial pass: user reports modes working; zoom and rotation pending",
       "lenovoK311": "pending"
     }
   },
@@ -129,7 +129,7 @@
     "date": "2026-12-20",
     "quote": "الاوضاع تعمل",
     "status": "partial-user-confirmation",
-    "device": "unspecified",
-    "scope": "modes reported working; exact modes, zoom, rotation and navigation not independently confirmed"
+    "device": "androidPhone",
+    "scope": "user-confirmed modes work on phone only; zoom, rotation and individual modes not specified"
   }
 }
