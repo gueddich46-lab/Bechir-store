@@ -1,8 +1,8 @@
-name: Mushaf Baqarah exact printed color audit (review only)
+name: Mushaf Baqarah and Ali Imran exact printed color audit (review only)
 on:
   push:
     branches: [mushaf-v1.4-tajweed-review]
-    paths: ['.github/workflows/mushaf-baqarah-exact-audit.yml', 'docs/mushaf-review/baqarah-exact-span-observations.json']
+    paths: ['.github/workflows/mushaf-baqarah-exact-audit.yml', 'docs/mushaf-review/baqarah-exact-span-observations.json', 'docs/mushaf-review/ali-imran-exact-span-observations.json']
 permissions:
   contents: read
   actions: read
@@ -68,18 +68,22 @@ jobs:
           const disputedRefs=new Map(corpus.rules.filter(r=>r.disputed&&!r.disputed.resolved_by).map(r=>[r.id,new Set(r.disputed.occurrences)]));
           const precise=read('precise/precise-disputes.json'),obs=read(process.env.GITHUB_WORKSPACE+'/docs/mushaf-review/baqarah-exact-span-observations.json');
           assert.equal(obs.engineRevision,base.source);assert.equal(precise.source,base.source);assert.equal(obs.reviewApproved,false);
-          assert.equal(obs.observations.length,41);assert.equal(new Set(obs.observations.map(o=>o.printedPage)).size,16);
+          const second=read(process.env.GITHUB_WORKSPACE+'/docs/mushaf-review/ali-imran-exact-span-observations.json');
+          assert.equal(second.engineRevision,base.source);assert.equal(second.pdfSha256,obs.pdfSha256);assert.equal(second.reviewApproved,false);
+          assert.equal(obs.observations.length,41);assert.equal(second.observations.length,7);
+          obs.observations.push(...second.observations);
+          assert.equal(obs.observations.length,48);assert.equal(new Set(obs.observations.map(o=>o.printedPage)).size,21);
           const exact=new Map(precise.overlap.map(x=>[key(x.ref,x.span),x]));
           const approved=new Map(), expected=new Map(), affected=new Set();
           for(const o of obs.observations){
-            assert(o.ref.startsWith('2:'));assert.equal(o.pdfPage,o.printedPage+9);
+            assert(/^[23]:/.test(o.ref));assert.equal(o.pdfPage,o.printedPage+9);
             const k=key(o.ref,o.span),match=exact.get(k);
             assert(match&&!match.overlap.length&&!approved.has(k));assert.deepEqual(o.targets,match.targets);
             assert(match.plain.includes(o.word));
             for(const t of o.targets){const pos=o.ref+'|'+t.offset;assert(!expected.has(pos));assert.equal(t.color,o.observedFamily==='red'?'#ff1f3a':'#e8b830');expected.set(pos,t);}
             approved.set(k,o);
           }
-          assert.equal(expected.size,53);
+          assert.equal(expected.size,65);
           const engine=new Tajweed(corpus),visited=new Set(),seen=new Set();
           const decode=s=>s.replace(/&(?:amp|lt|gt|quot);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"'}[x]));
           function trace(html,plain){
@@ -118,17 +122,17 @@ jobs:
           }
           result.affectedVerses=affected.size;
           assert.equal(result.verses,6236);assert.equal(result.baselineColored,102143);
-          assert.equal(visited.size,41);assert.equal(seen.size,53);assert.equal(result.new,51);assert.equal(result.changed,2);assert.equal(result.removed,0);
+          assert.equal(visited.size,48);assert.equal(seen.size,65);assert.equal(result.new,63);assert.equal(result.changed,2);assert.equal(result.removed,0);
           const out=process.env.GITHUB_WORKSPACE+'/audit/';
-          fs.writeFileSync(out+'baqarah-exact-span-report.json',JSON.stringify(result,null,2)+'\n');
-          fs.writeFileSync(out+'baqarah-review-candidate.json',JSON.stringify(candidate));
+          fs.writeFileSync(out+'baqarah-ali-imran-exact-span-report.json',JSON.stringify(result,null,2)+'\n');
+          fs.writeFileSync(out+'baqarah-ali-imran-review-candidate.json',JSON.stringify(candidate));
           fs.writeFileSync(out+'README.txt','Diagnostic candidate only. Existing preview and APK unchanged. New marks still require shaped-glyph verification and independent religious review. Not for publication.\n');
           console.log(JSON.stringify({...result,changes:undefined}));
           JS
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: MUSHAF-BAQARAH-EXACT-REVIEW-ONLY
+          name: MUSHAF-BAQARAH-ALI-IMRAN-EXACT-REVIEW-ONLY
           path: audit/
           retention-days: 14
           if-no-files-found: error
