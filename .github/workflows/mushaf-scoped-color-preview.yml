@@ -48,6 +48,11 @@ jobs:
           corepack enable
           pnpm install --frozen-lockfile
           pnpm --filter @quran.ws/tajweed build
+      - name: Obtain prior occurrence-level diagnostic
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 50552651498 -R "$GITHUB_REPOSITORY" -n MUSHAF-PRECISE-DISPUTES-REVIEW-ONLY -D "$RUNNER_TEMP/tajweed/precise"
       - name: Compare all verses and the selected printed observations
         run: |
           set -euo pipefail
@@ -68,6 +73,13 @@ jobs:
           for(const [id,refs] of disputedRefs)for(const ref of refs)assert(ref in edition.ayahs,id+' '+ref);
           const strict={new:0,changed:0,removed:0,total:0,sampleSummary:{}};
           const scoped={new:0,changed:0,removed:0,total:0,sampleSummary:{},blockedByRule:{},blockedReferencePairs:0,shura42_2:[]};
+          const precise=read('precise/precise-disputes.json');
+          assert.equal(precise.source,base.source);
+          assert.equal(precise.overlap.length,817);
+          const key=(ref,s)=>[ref,s.ruleId,s.start,s.end,s.focusStart,s.focusEnd].join('|');
+          const exact=new Map(precise.overlap.map(x=>[key(x.ref,x.span),x]));
+          assert.equal(exact.size,817);
+          const visited=new Set(), delta={verses:0,new:0,changed:0,removed:0,retained:0,disputedOverlaps:0,distinctOccurrences:0,examples:[],reviewApproved:false};
           const matchedPairs=new Map(open.map(r=>[r.id,new Set()]));
           const candidate={...base,verses:{}};
           const count=(o,k,n=1)=>o[k]=(o[k]||0)+n;
@@ -108,6 +120,21 @@ jobs:
             const scopedHtml=toHtml(plain,scopedSpans,corpus,{scheme});
             const scopedTrace=trace(scopedHtml,plain);
             candidate.verses[ref]=[plain,scopedHtml];
+            const candidateSpans=all.filter(s=>{
+              const k=key(ref,s),record=exact.get(k);
+              if(record){visited.add(k);assert.equal(record.plain,plain);if(record.overlap.length){delta.disputedOverlaps++;return false;}delta.distinctOccurrences++;return true;}
+              return scopedSpans.includes(s);
+            });
+            const preciseTrace=trace(toHtml(plain,candidateSpans,corpus,{scheme}),plain);
+            let preciseChanged=false;
+            for(let i=0;i<preciseTrace.colors.length;i++){
+              const old=scopedTrace.colors[i],next=preciseTrace.colors[i];
+              if(old===next){delta.retained++;continue;}
+              preciseChanged=true;
+              delta[!old?'new':!next?'removed':'changed']++;
+              delta.examples.push({ref,offset:i,char:[...plain][i],old,next,rule:preciseTrace.ids[i]});
+            }
+            if(preciseChanged)delta.verses++;
             if(ref==='42:2'){
               assert(!scopedSpans.some(s=>s.ruleId==='qalqalah-kubra.1'||s.ruleId==='madd-lazim-harfi.1'));
               scoped.shura42_2=scopedTrace.ids.filter(Boolean);
@@ -147,6 +174,9 @@ jobs:
               result.samples.push({ref,offset:i,target:'U+'+target.codePointAt(0).toString(16),family,expected,oldColor:original.colors[i],newColor:full.colors[i],oldRule:original.ids[i],newRule:full.ids[i],outcome});
             }
           }
+          assert.equal(visited.size,817);assert.equal(delta.disputedOverlaps,555);assert.equal(delta.distinctOccurrences,262);
+          fs.writeFileSync(process.env.GITHUB_WORKSPACE+'/audit/exact-span-candidate-delta.json',JSON.stringify(delta,null,2)+'\n');
+          console.log('Exact span diagnostic only',JSON.stringify({...delta,examples:undefined}));
           assert.equal(result.verses,6236);assert.equal(result.baselineColored,64905);
           assert.equal(result.samples.length,62);
           result.excludedRawCount=Object.values(result.excludedRawByRule).reduce((a,b)=>a+b,0);
@@ -204,6 +234,15 @@ jobs:
             }
             for(const page of [1,282,604])assert(await evaluate(`(()=>{const p=document.getElementById('page');p.value=${page};p.dispatchEvent(new Event('change'));return document.body.dataset.page==='${page}'&&[...document.querySelectorAll('.ayah use')].some(u=>u.getBBox().width>0)})()`));
             assert(await evaluate("(()=>{let s=document.getElementById('size');s.value='52';s.dispatchEvent(new Event('input'));return getComputedStyle(document.querySelector('.ayah')).fontSize==='52px'})()"));
+            const samples=await evaluate("(()=>{const s={};for(const [i,p] of d.pages.entries())for(const [ref,t,runs] of p)for(const r of runs)for(const g of r[2])if(!(g[3] in s))s[g[3]]=i+1;return s})()");
+            assert.equal(Object.keys(samples).length,9);
+            for(const page of new Set([...Object.values(samples),305,483,604])){
+              assert(await evaluate(`(()=>{show(${page});const uses=[...document.querySelectorAll('.ayah use')], colors=['#e8eee9','#ff91b8','#ff7676','#ffb36a','#f8d46d','#b9c4c1','#93daa1','#9abaff','#61d7ff'];const rgb=c=>'rgb('+[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)).join(', ')+')';const snapshot=()=>JSON.stringify(uses.map(u=>[u.getAttribute('href'),u.getAttribute('transform'),u.getAttribute('fill'),u.getBBox().width]));const original=snapshot();document.getElementById('night').click();const match=uses.every(u=>getComputedStyle(u).fill===rgb(colors[+u.dataset.ink]));const same=snapshot()===original;document.getElementById('toggle').click();const mono=uses.every(u=>getComputedStyle(u).fill===rgb(colors[0])&&(!u.dataset.overlay||getComputedStyle(u).display==='none'));document.getElementById('toggle').click();document.getElementById('night').click();return match&&same&&mono&&snapshot()===original;})()`),String(page));
+            }
+            await evaluate("document.getElementById('night').click();location.reload()");
+            let persisted=false;for(let i=0;i<100;i++){try{persisted=await evaluate("document.body.dataset.reviewTest==='rendered'&&document.getElementById('night').getAttribute('aria-pressed')==='true'")}catch{}if(persisted)break;await sleep(250)}assert(persisted);
+            assert(await evaluate("(()=>{document.getElementById('night').click();return !document.documentElement.classList.contains('night')})()"));
+            console.log('Night palette: all nine colors, original glyph geometry, monochrome and persistence passed.');
             console.log(JSON.stringify({pages:result.pages,ayahs:result.ayahs,words:result.words,verified_overlays:result.count,overlay_refs:result.refs,printed_openings:'passed',zoom:'passed',monochrome_original_base:'passed',review_only:true}));
           }finally{ws.close()}
           JS
