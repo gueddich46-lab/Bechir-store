@@ -1,0 +1,130 @@
+{
+  "reviewApproved": false,
+  "source": "User supplied scanned Dar Al-Maarifa tajweed PDF",
+  "pdfSha256": "af68e20caa6282d0e2af2c05f5fd821c618be344eb1b6ab70efd5c9c1b9406d6",
+  "method": "Visual comparison of the printed target color family, not exact RGB nor independent religious certification. PDF page offsets verified from printed page and verse context. No Quran text modification.",
+  "engineRevision": "18efc6e299a54d3ac36ec293f09dab634b3a4719",
+  "observations": [
+    {
+      "ref": "29:27",
+      "printedPage": 399,
+      "pdfPage": 408,
+      "line": 9,
+      "word": "أَجۡرَهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 117,
+        "end": 120,
+        "focusStart": 119,
+        "focusEnd": 120
+      },
+      "targets": [
+        {
+          "offset": 119,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "29:27",
+      "printedPage": 399,
+      "pdfPage": 408,
+      "line": 9,
+      "word": "وَإِنَّهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 144,
+        "end": 147,
+        "focusStart": 146,
+        "focusEnd": 147
+      },
+      "targets": [
+        {
+          "offset": 146,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "29:32",
+      "printedPage": 400,
+      "pdfPage": 409,
+      "line": 3,
+      "word": "لَنُنَجِّيَنَّهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 80,
+        "end": 83,
+        "focusStart": 82,
+        "focusEnd": 83
+      },
+      "targets": [
+        {
+          "offset": 82,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "29:32",
+      "printedPage": 400,
+      "pdfPage": 409,
+      "line": 4,
+      "word": "ٱمۡرَأَتَهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 113,
+        "end": 116,
+        "focusStart": 115,
+        "focusEnd": 116
+      },
+      "targets": [
+        {
+          "offset": 115,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "29:47",
+      "printedPage": 402,
+      "pdfPage": 411,
+      "line": 5,
+      "word": "هَٰٓؤُلَآءِ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 115,
+        "end": 120,
+        "focusStart": 117,
+        "focusEnd": 119
+      },
+      "targets": [
+        {
+          "offset": 117,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 118,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    }
+  ]
+}
