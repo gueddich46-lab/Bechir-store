@@ -1,0 +1,134 @@
+name: Mushaf Baqarah exact printed color audit (review only)
+on:
+  push:
+    branches: [mushaf-v1.4-tajweed-review]
+    paths: ['.github/workflows/mushaf-baqarah-exact-audit.yml', 'docs/mushaf-review/baqarah-exact-span-observations.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Obtain exact previously verified APK and pinned engine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FP: ${{ secrets.MUSHAF_SIGNER_SHA256 }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mushaf13" "$RUNNER_TEMP/tajweed" audit
+          gh run download 50520492116 -R "$GITHUB_REPOSITORY" -n BECHIR-MUSHAF-1.3.0-SIGNED -D "$RUNNER_TEMP/mushaf13"
+          (cd "$RUNNER_TEMP/mushaf13" && sha256sum -c SHA256.txt)
+          APK="$RUNNER_TEMP/mushaf13/BECHIR-MUSHAF-1.3.0-SIGNED.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" > "$RUNNER_TEMP/signer.txt"
+          actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/signer.txt")
+          [[ "$FP" =~ ^[0-9a-fA-F]{64}$ ]]
+          test "${actual,,}" = "${FP,,}"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.bechir.mushaf' versionCode='4' versionName='1.3.0'"
+          curl --fail --location --retry 3 'https://codeload.github.com/quran-ws/quran-tajweed/tar.gz/18efc6e299a54d3ac36ec293f09dab634b3a4719' | tar xz --strip-components=1 -C "$RUNNER_TEMP/tajweed"
+          python3 - "$APK" "$RUNNER_TEMP/tajweed/base.json" <<'PY'
+          import sys,json
+          from zipfile import ZipFile
+          with ZipFile(sys.argv[1]) as z:
+              s=z.read('assets/large-reader-data.js').decode().strip()
+              assert s.startswith('window.MUSHAF_LARGE=') and s.endswith(';')
+              data=json.loads(s[len('window.MUSHAF_LARGE='):-1])
+              assert len(data['verses'])==6236 and data['source']=='18efc6e299a54d3ac36ec293f09dab634b3a4719'
+              with open(sys.argv[2],'w') as f:json.dump(data,f)
+          PY
+          cp docs/mushaf-review/dar_pdf_color_observations.json "$RUNNER_TEMP/tajweed/observations.json"
+          cd "$RUNNER_TEMP/tajweed"
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm --filter @quran.ws/tajweed build
+      - name: Obtain prior occurrence-level diagnostic
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 50552651498 -R "$GITHUB_REPOSITORY" -n MUSHAF-PRECISE-DISPUTES-REVIEW-ONLY -D "$RUNNER_TEMP/tajweed/precise"
+      - name: Validate printed observations and isolate all changed color targets
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/tajweed"
+          node --input-type=module <<'JS' | tee "$GITHUB_WORKSPACE/audit/summary.txt"
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {Tajweed,toHtml} from './packages/core/dist/index.js';
+          const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          const corpus=read('packages/rules/rules.json'),scheme=read('packages/schemes/dar-al-maarifa.json'),edition=read('editions/hafs-quran-text.json'),base=read('base.json');
+          const rules=new Map(corpus.rules.map(r=>[r.id,r]));
+          const key=(ref,s)=>[ref,s.ruleId,s.start,s.end,s.focusStart,s.focusEnd].join('|');
+          const disputedRefs=new Map(corpus.rules.filter(r=>r.disputed&&!r.disputed.resolved_by).map(r=>[r.id,new Set(r.disputed.occurrences)]));
+          const precise=read('precise/precise-disputes.json'),obs=read(process.env.GITHUB_WORKSPACE+'/docs/mushaf-review/baqarah-exact-span-observations.json');
+          assert.equal(obs.engineRevision,base.source);assert.equal(precise.source,base.source);assert.equal(obs.reviewApproved,false);
+          assert.equal(obs.observations.length,41);assert.equal(new Set(obs.observations.map(o=>o.printedPage)).size,16);
+          const exact=new Map(precise.overlap.map(x=>[key(x.ref,x.span),x]));
+          const approved=new Map(), expected=new Map(), affected=new Set();
+          for(const o of obs.observations){
+            assert(o.ref.startsWith('2:'));assert.equal(o.pdfPage,o.printedPage+9);
+            const k=key(o.ref,o.span),match=exact.get(k);
+            assert(match&&!match.overlap.length&&!approved.has(k));assert.deepEqual(o.targets,match.targets);
+            assert(match.plain.includes(o.word));
+            for(const t of o.targets){const pos=o.ref+'|'+t.offset;assert(!expected.has(pos));assert.equal(t.color,o.observedFamily==='red'?'#ff1f3a':'#e8b830');expected.set(pos,t);}
+            approved.set(k,o);
+          }
+          assert.equal(expected.size,53);
+          const engine=new Tajweed(corpus),visited=new Set(),seen=new Set();
+          const decode=s=>s.replace(/&(?:amp|lt|gt|quot);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"'}[x]));
+          function trace(html,plain){
+            const chars=[],colors=[],ids=[];let attr=null;
+            for(const t of html.split(/(<[^>]+>)/u)){
+              if(!t)continue;
+              if(t.startsWith('<span ')){
+                assert.equal(attr,null);
+                attr={color:t.match(/style="color:(#[0-9a-f]{6})"/i)?.[1].toLowerCase(),id:t.match(/data-rule="([^"]+)"/)?.[1]};
+                assert(attr.color&&rules.has(attr.id));
+              }else if(t==='</span>'){assert(attr);attr=null;}
+              else{assert(!t.startsWith('<'));for(const c of decode(t)){if(c==='\u200d')continue;chars.push(c);colors.push(attr?.color||null);ids.push(attr?.id||null);}}
+            }
+            assert.equal(attr,null);assert.equal(chars.join(''),plain);return {colors,ids};
+          }
+          const result={verses:0,affectedVerses:0,baselineColored:0,new:0,changed:0,removed:0,unchanged:0,observations:obs.observations.length,reviewApproved:false,changes:[]};
+          const candidate={...base,verses:{}};
+          for(const [ref,[plain,oldHtml]] of Object.entries(base.verses)){
+            assert.equal(plain,edition.ayahs[ref]);
+            trace(oldHtml,plain);
+            const all=engine.analyze(plain);
+            const scoped=all.filter(s=>{const refs=disputedRefs.get(s.ruleId);return !refs||(!refs.has(ref)&&!s.ruleId.startsWith('mutamathilain-idgham-kamil.'))});
+            const patched=all.filter(s=>{const k=key(ref,s);if(approved.has(k)){assert(!scoped.includes(s));visited.add(k);return true;}return scoped.includes(s)});
+            const a=trace(toHtml(plain,scoped,corpus,{scheme}),plain);
+            const html=toHtml(plain,patched,corpus,{scheme}),b=trace(html,plain);
+            candidate.verses[ref]=[plain,html];
+            for(let i=0;i<a.colors.length;i++){
+              const one=a.colors[i],two=b.colors[i],k=ref+'|'+i,t=expected.get(k);
+              if(one)result.baselineColored++;
+              if(one===two){assert(!t,'Expected change missing '+k);result.unchanged++;continue;}
+              assert(t,'Unexpected change '+k);assert.equal(two,t.color);assert.equal(b.ids[i],t.id);assert.equal([...plain][i],t.char);seen.add(k);affected.add(ref);
+              result[!one?'new':!two?'removed':'changed']++;
+              result.changes.push({ref,offset:i,char:t.char,old:one,next:two,rule:t.id});
+            }
+            result.verses++;
+          }
+          result.affectedVerses=affected.size;
+          assert.equal(result.verses,6236);assert.equal(result.baselineColored,102143);
+          assert.equal(visited.size,41);assert.equal(seen.size,53);assert.equal(result.new,51);assert.equal(result.changed,2);assert.equal(result.removed,0);
+          const out=process.env.GITHUB_WORKSPACE+'/audit/';
+          fs.writeFileSync(out+'baqarah-exact-span-report.json',JSON.stringify(result,null,2)+'\n');
+          fs.writeFileSync(out+'baqarah-review-candidate.json',JSON.stringify(candidate));
+          fs.writeFileSync(out+'README.txt','Diagnostic candidate only. Existing preview and APK unchanged. New marks still require shaped-glyph verification and independent religious review. Not for publication.\n');
+          console.log(JSON.stringify({...result,changes:undefined}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: MUSHAF-BAQARAH-EXACT-REVIEW-ONLY
+          path: audit/
+          retention-days: 14
+          if-no-files-found: error
