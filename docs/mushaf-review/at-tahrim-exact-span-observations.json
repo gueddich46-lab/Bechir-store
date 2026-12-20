@@ -1,0 +1,38 @@
+{
+  "reviewApproved": false,
+  "source": "User supplied scanned Dar Al-Maarifa tajweed PDF",
+  "pdfSha256": "af68e20caa6282d0e2af2c05f5fd821c618be344eb1b6ab70efd5c9c1b9406d6",
+  "method": "Visual comparison of the printed target color family, not exact RGB nor independent religious certification. PDF page offsets verified from printed page and verse context. No Quran text modification.",
+  "engineRevision": "18efc6e299a54d3ac36ec293f09dab634b3a4719",
+  "observations": [
+    {
+      "ref": "66:6",
+      "printedPage": 560,
+      "pdfPage": 569,
+      "line": 13,
+      "word": "مَلَٰٓئِكَةٌ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 121,
+        "end": 126,
+        "focusStart": 123,
+        "focusEnd": 125
+      },
+      "targets": [
+        {
+          "offset": 123,
+          "char": "ٰ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 124,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    }
+  ]
+}
