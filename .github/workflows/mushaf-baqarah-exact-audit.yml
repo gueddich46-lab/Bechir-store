@@ -1,8 +1,8 @@
-name: Mushaf first ten surahs exact printed color audit (review only)
+name: Mushaf first eleven surahs exact printed color audit (review only)
 on:
   push:
     branches: [mushaf-v1.4-tajweed-review]
-    paths: ['.github/workflows/mushaf-baqarah-exact-audit.yml', 'docs/mushaf-review/baqarah-exact-span-observations.json', 'docs/mushaf-review/ali-imran-exact-span-observations.json', 'docs/mushaf-review/an-nisa-exact-span-observations.json', 'docs/mushaf-review/al-maida-exact-span-observations.json', 'docs/mushaf-review/al-anam-exact-span-observations.json', 'docs/mushaf-review/al-araf-exact-span-observations.json', 'docs/mushaf-review/al-anfal-exact-span-observations.json', 'docs/mushaf-review/at-tawba-exact-span-observations.json', 'docs/mushaf-review/yunus-exact-span-observations.json', 'docs/mushaf-review/hud-exact-span-observations.json']
+    paths: ['.github/workflows/mushaf-baqarah-exact-audit.yml', 'docs/mushaf-review/baqarah-exact-span-observations.json', 'docs/mushaf-review/ali-imran-exact-span-observations.json', 'docs/mushaf-review/an-nisa-exact-span-observations.json', 'docs/mushaf-review/al-maida-exact-span-observations.json', 'docs/mushaf-review/al-anam-exact-span-observations.json', 'docs/mushaf-review/al-araf-exact-span-observations.json', 'docs/mushaf-review/al-anfal-exact-span-observations.json', 'docs/mushaf-review/at-tawba-exact-span-observations.json', 'docs/mushaf-review/yunus-exact-span-observations.json', 'docs/mushaf-review/hud-exact-span-observations.json', 'docs/mushaf-review/yusuf-exact-span-observations.json']
 permissions:
   contents: read
   actions: read
@@ -79,19 +79,19 @@ jobs:
           const sixth=read(process.env.GITHUB_WORKSPACE+'/docs/mushaf-review/al-araf-exact-span-observations.json');
           for(const [batch,count] of [[fifth,8],[sixth,6]]){assert.equal(batch.engineRevision,base.source);assert.equal(batch.pdfSha256,obs.pdfSha256);assert.equal(batch.reviewApproved,false);assert.equal(batch.observations.length,count);}
           obs.observations.push(...second.observations,...third.observations,...fourth.observations,...fifth.observations,...sixth.observations);
-          for(const [name,count] of [['al-anfal',1],['at-tawba',7],['yunus',7],['hud',9]]){const batch=read(process.env.GITHUB_WORKSPACE+'/docs/mushaf-review/'+name+'-exact-span-observations.json');assert.equal(batch.engineRevision,base.source);assert.equal(batch.pdfSha256,obs.pdfSha256);assert.equal(batch.reviewApproved,false);assert.equal(batch.observations.length,count);obs.observations.push(...batch.observations);}
-          assert.equal(obs.observations.length,137);assert.equal(new Set(obs.observations.map(o=>o.printedPage)).size,70);
+          for(const [name,count] of [['al-anfal',1],['at-tawba',7],['yunus',7],['hud',9],['yusuf',5]]){const batch=read(process.env.GITHUB_WORKSPACE+'/docs/mushaf-review/'+name+'-exact-span-observations.json');assert.equal(batch.engineRevision,base.source);assert.equal(batch.pdfSha256,obs.pdfSha256);assert.equal(batch.reviewApproved,false);assert.equal(batch.observations.length,count);obs.observations.push(...batch.observations);}
+          assert.equal(obs.observations.length,142);assert.equal(new Set(obs.observations.map(o=>o.printedPage)).size,73);
           const exact=new Map(precise.overlap.map(x=>[key(x.ref,x.span),x]));
           const approved=new Map(), expected=new Map(), affected=new Set();
           for(const o of obs.observations){
-            assert(/^(?:[2-9]|10|11):/.test(o.ref));assert.equal(o.pdfPage,o.printedPage+9);
+            assert(/^(?:[2-9]|10|11|12):/.test(o.ref));assert.equal(o.pdfPage,o.printedPage+9);
             const k=key(o.ref,o.span),match=exact.get(k);
             assert(match&&!match.overlap.length&&!approved.has(k));assert.deepEqual(o.targets,match.targets);
             assert(match.plain.includes(o.word));
             for(const t of o.targets){const pos=o.ref+'|'+t.offset;assert(!expected.has(pos));assert.equal(t.color,o.observedFamily==='red'?'#ff1f3a':'#e8b830');expected.set(pos,t);}
             approved.set(k,o);
           }
-          assert.equal(expected.size,220);
+          assert.equal(expected.size,227);
           const engine=new Tajweed(corpus),visited=new Set(),seen=new Set();
           const decode=s=>s.replace(/&(?:amp|lt|gt|quot);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"'}[x]));
           function trace(html,plain){
@@ -130,10 +130,10 @@ jobs:
           }
           result.affectedVerses=affected.size;
           assert.equal(result.verses,6236);assert.equal(result.baselineColored,102143);
-          assert.equal(visited.size,137);assert.equal(seen.size,220);assert.equal(result.new,202);assert.equal(result.changed,18);assert.equal(result.removed,0);
+          assert.equal(visited.size,142);assert.equal(seen.size,227);assert.equal(result.new,209);assert.equal(result.changed,18);assert.equal(result.removed,0);
           const out=process.env.GITHUB_WORKSPACE+'/audit/';
-          fs.writeFileSync(out+'first-ten-surahs-exact-span-report.json',JSON.stringify(result,null,2)+'\n');
-          fs.writeFileSync(out+'first-ten-surahs-review-candidate.json',JSON.stringify(candidate));
+          fs.writeFileSync(out+'first-eleven-surahs-exact-span-report.json',JSON.stringify(result,null,2)+'\n');
+          fs.writeFileSync(out+'first-eleven-surahs-review-candidate.json',JSON.stringify(candidate));
           fs.writeFileSync(out+'README.txt','Diagnostic candidate only. Existing preview and APK unchanged. New marks still require shaped-glyph verification and independent religious review. Not for publication.\n');
           console.log(JSON.stringify({...result,changes:undefined}));
           JS
@@ -151,8 +151,8 @@ jobs:
           import uharfbuzz as hb
           from fontTools.ttLib import TTFont
           out=Path('audit')
-          result=json.loads((out/'first-ten-surahs-exact-span-report.json').read_text())
-          candidate=json.loads((out/'first-ten-surahs-review-candidate.json').read_text())
+          result=json.loads((out/'first-eleven-surahs-exact-span-report.json').read_text())
+          candidate=json.loads((out/'first-eleven-surahs-review-candidate.json').read_text())
           with ZipFile(sys.argv[1]) as z: fontbytes=z.read('assets/quran-reading.ttf')
           assert hashlib.sha256(fontbytes).hexdigest()=='794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3'
           face=hb.Face(fontbytes);font=hb.Font(face);hb.ot_font_set_funcs(font);font.scale=(face.upem,face.upem)
@@ -191,7 +191,7 @@ jobs:
                       colors=t.colors[x:y]
                       if len(set(colors))>1:
                           mixed.append(dict(ref=ref,word=word,start=x,end=y,chars=plain[x:y],colors=colors,glyphs=[names[g] for g,c,*_ in b if c==start],changed_offsets=sorted(hits)))
-          assert len(seen)==220
+          assert len(seen)==227
           report=dict(reviewApproved=False,words=words,affectedClusters=clusters,coveredTargets=len(seen),sameGlyphIdsAndPositions=True,mixedClustersNeedingRenderingProof=len(mixed),mixed=mixed)
           (out/'affected-shaping-diagnostic.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
           print(json.dumps({k:v for k,v in report.items() if k!='mixed'}))
@@ -199,7 +199,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: MUSHAF-FIRST-TEN-SURAHS-EXACT-REVIEW-ONLY
+          name: MUSHAF-FIRST-ELEVEN-SURAHS-EXACT-REVIEW-ONLY
           path: audit/
           retention-days: 14
           if-no-files-found: error
