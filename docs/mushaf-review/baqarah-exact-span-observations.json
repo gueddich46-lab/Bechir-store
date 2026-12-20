@@ -1,0 +1,1024 @@
+{
+  "reviewApproved": false,
+  "source": "User supplied scanned Dar Al-Maarifa tajweed PDF",
+  "pdfSha256": "af68e20caa6282d0e2af2c05f5fd821c618be344eb1b6ab70efd5c9c1b9406d6",
+  "method": "Visual comparison of the printed target color family, not exact RGB nor independent religious certification. PDF page offsets verified from printed page and verse context. No Quran text modification.",
+  "engineRevision": "18efc6e299a54d3ac36ec293f09dab634b3a4719",
+  "observations": [
+    {
+      "ref": "2:26",
+      "printedPage": 5,
+      "pdfPage": 14,
+      "line": 8,
+      "word": "بِهِۦ",
+      "span": {
+        "ruleId": "madd-silah-sughra.2",
+        "start": 257,
+        "end": 260,
+        "focusStart": 259,
+        "focusEnd": 260
+      },
+      "targets": [
+        {
+          "offset": 259,
+          "char": "ۦ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.2"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:26",
+      "printedPage": 5,
+      "pdfPage": 14,
+      "line": 8,
+      "word": "بِهِۦ",
+      "span": {
+        "ruleId": "madd-silah-sughra.2",
+        "start": 282,
+        "end": 285,
+        "focusStart": 284,
+        "focusEnd": 285
+      },
+      "targets": [
+        {
+          "offset": 284,
+          "char": "ۦ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.2"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:27",
+      "printedPage": 5,
+      "pdfPage": 14,
+      "line": 10,
+      "word": "مِيثَٰقِهِۦ",
+      "span": {
+        "ruleId": "madd-silah-sughra.2",
+        "start": 56,
+        "end": 59,
+        "focusStart": 58,
+        "focusEnd": 59
+      },
+      "targets": [
+        {
+          "offset": 58,
+          "char": "ۦ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.2"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:31",
+      "printedPage": 6,
+      "pdfPage": 15,
+      "line": 4,
+      "word": "ٱلۡأَسۡمَآءَ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 25,
+        "end": 30,
+        "focusStart": 27,
+        "focusEnd": 29
+      },
+      "targets": [
+        {
+          "offset": 27,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 28,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "2:31",
+      "printedPage": 6,
+      "pdfPage": 15,
+      "line": 4,
+      "word": "ٱلۡمَلَٰٓئِكَةِ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 69,
+        "end": 74,
+        "focusStart": 71,
+        "focusEnd": 73
+      },
+      "targets": [
+        {
+          "offset": 71,
+          "char": "ٰ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 72,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "2:31",
+      "printedPage": 6,
+      "pdfPage": 15,
+      "line": 5,
+      "word": "بِأَسۡمَآءِ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 108,
+        "end": 113,
+        "focusStart": 110,
+        "focusEnd": 112
+      },
+      "targets": [
+        {
+          "offset": 110,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 111,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "2:31",
+      "printedPage": 6,
+      "pdfPage": 15,
+      "line": 5,
+      "word": "هَٰٓؤُلَآءِ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 121,
+        "end": 126,
+        "focusStart": 123,
+        "focusEnd": 125
+      },
+      "targets": [
+        {
+          "offset": 123,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 124,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "2:33",
+      "printedPage": 6,
+      "pdfPage": 15,
+      "line": 7,
+      "word": "بِأَسۡمَآئِهِمۡۖ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 37,
+        "end": 42,
+        "focusStart": 39,
+        "focusEnd": 41
+      },
+      "targets": [
+        {
+          "offset": 39,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 40,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "2:33",
+      "printedPage": 6,
+      "pdfPage": 15,
+      "line": 7,
+      "word": "بِأَسۡمَآئِهِمۡ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 77,
+        "end": 82,
+        "focusStart": 79,
+        "focusEnd": 81
+      },
+      "targets": [
+        {
+          "offset": 79,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 80,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "2:85",
+      "printedPage": 13,
+      "pdfPage": 22,
+      "line": 3,
+      "word": "هَٰٓؤُلَآءِ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 20,
+        "end": 25,
+        "focusStart": 22,
+        "focusEnd": 24
+      },
+      "targets": [
+        {
+          "offset": 22,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 23,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "2:85",
+      "printedPage": 13,
+      "pdfPage": 22,
+      "line": 7,
+      "word": "جَزَآءُ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 301,
+        "end": 306,
+        "focusStart": 303,
+        "focusEnd": 305
+      },
+      "targets": [
+        {
+          "offset": 303,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 304,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "2:90",
+      "printedPage": 14,
+      "pdfPage": 23,
+      "line": 5,
+      "word": "فَضۡلِهِۦ",
+      "span": {
+        "ruleId": "madd-silah-sughra.2",
+        "start": 120,
+        "end": 123,
+        "focusStart": 122,
+        "focusEnd": 123
+      },
+      "targets": [
+        {
+          "offset": 122,
+          "char": "ۦ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.2"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:90",
+      "printedPage": 14,
+      "pdfPage": 23,
+      "line": 5,
+      "word": "عِبَادِهِۦۖ",
+      "span": {
+        "ruleId": "madd-silah-sughra.2",
+        "start": 156,
+        "end": 159,
+        "focusStart": 158,
+        "focusEnd": 159
+      },
+      "targets": [
+        {
+          "offset": 158,
+          "char": "ۦ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.2"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:102",
+      "printedPage": 16,
+      "pdfPage": 25,
+      "line": 5,
+      "word": "بِهِۦ",
+      "span": {
+        "ruleId": "madd-silah-sughra.2",
+        "start": 363,
+        "end": 366,
+        "focusStart": 365,
+        "focusEnd": 366
+      },
+      "targets": [
+        {
+          "offset": 365,
+          "char": "ۦ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.2"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:102",
+      "printedPage": 16,
+      "pdfPage": 25,
+      "line": 5,
+      "word": "وَزَوۡجِهِۦۚ",
+      "span": {
+        "ruleId": "madd-silah-sughra.2",
+        "start": 392,
+        "end": 395,
+        "focusStart": 394,
+        "focusEnd": 395
+      },
+      "targets": [
+        {
+          "offset": 394,
+          "char": "ۦ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.2"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:102",
+      "printedPage": 16,
+      "pdfPage": 25,
+      "line": 6,
+      "word": "بِهِۦ",
+      "span": {
+        "ruleId": "madd-silah-sughra.2",
+        "start": 422,
+        "end": 425,
+        "focusStart": 424,
+        "focusEnd": 425
+      },
+      "targets": [
+        {
+          "offset": 424,
+          "char": "ۦ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.2"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:112",
+      "printedPage": 17,
+      "pdfPage": 26,
+      "line": 14,
+      "word": "وَجۡهَهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 28,
+        "end": 31,
+        "focusStart": 30,
+        "focusEnd": 31
+      },
+      "targets": [
+        {
+          "offset": 30,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:112",
+      "printedPage": 17,
+      "pdfPage": 26,
+      "line": 15,
+      "word": "أَجۡرُهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 71,
+        "end": 74,
+        "focusStart": 73,
+        "focusEnd": 74
+      },
+      "targets": [
+        {
+          "offset": 73,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:121",
+      "printedPage": 19,
+      "pdfPage": 28,
+      "line": 4,
+      "word": "بِهِۦۗ",
+      "span": {
+        "ruleId": "madd-silah-sughra.2",
+        "start": 96,
+        "end": 99,
+        "focusStart": 98,
+        "focusEnd": 99
+      },
+      "targets": [
+        {
+          "offset": 98,
+          "char": "ۦ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.2"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:121",
+      "printedPage": 19,
+      "pdfPage": 28,
+      "line": 4,
+      "word": "بِهِۦ",
+      "span": {
+        "ruleId": "madd-silah-sughra.2",
+        "start": 118,
+        "end": 121,
+        "focusStart": 120,
+        "focusEnd": 121
+      },
+      "targets": [
+        {
+          "offset": 120,
+          "char": "ۦ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.2"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:126",
+      "printedPage": 19,
+      "pdfPage": 28,
+      "line": 14,
+      "word": "أَهۡلَهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 81,
+        "end": 84,
+        "focusStart": 83,
+        "focusEnd": 84
+      },
+      "targets": [
+        {
+          "offset": 83,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:126",
+      "printedPage": 19,
+      "pdfPage": 28,
+      "line": 15,
+      "word": "فَأُمَتِّعُهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 187,
+        "end": 190,
+        "focusStart": 189,
+        "focusEnd": 190
+      },
+      "targets": [
+        {
+          "offset": 189,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:131",
+      "printedPage": 20,
+      "pdfPage": 29,
+      "line": 8,
+      "word": "لَهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 13,
+        "end": 16,
+        "focusStart": 15,
+        "focusEnd": 16
+      },
+      "targets": [
+        {
+          "offset": 15,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:178",
+      "printedPage": 27,
+      "pdfPage": 36,
+      "line": 9,
+      "word": "وَأَدَآءٌ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 222,
+        "end": 227,
+        "focusStart": 224,
+        "focusEnd": 226
+      },
+      "targets": [
+        {
+          "offset": 224,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 225,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "2:181",
+      "printedPage": 27,
+      "pdfPage": 36,
+      "line": 14,
+      "word": "بَدَّلَهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 14,
+        "end": 17,
+        "focusStart": 16,
+        "focusEnd": 17
+      },
+      "targets": [
+        {
+          "offset": 16,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:181",
+      "printedPage": 27,
+      "pdfPage": 36,
+      "line": 15,
+      "word": "سَمِعَهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 35,
+        "end": 38,
+        "focusStart": 37,
+        "focusEnd": 38
+      },
+      "targets": [
+        {
+          "offset": 37,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:181",
+      "printedPage": 27,
+      "pdfPage": 36,
+      "line": 15,
+      "word": "إِثۡمُهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 57,
+        "end": 60,
+        "focusStart": 59,
+        "focusEnd": 60
+      },
+      "targets": [
+        {
+          "offset": 59,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:196",
+      "printedPage": 30,
+      "pdfPage": 39,
+      "line": 11,
+      "word": "رَّأۡسِهِۦ",
+      "span": {
+        "ruleId": "madd-silah-sughra.2",
+        "start": 227,
+        "end": 230,
+        "focusStart": 229,
+        "focusEnd": 230
+      },
+      "targets": [
+        {
+          "offset": 229,
+          "char": "ۦ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.2"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:245",
+      "printedPage": 39,
+      "pdfPage": 48,
+      "line": 14,
+      "word": "فَيُضَٰعِفَهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 61,
+        "end": 64,
+        "focusStart": 63,
+        "focusEnd": 64
+      },
+      "targets": [
+        {
+          "offset": 63,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:255",
+      "printedPage": 42,
+      "pdfPage": 51,
+      "line": 9,
+      "word": "تَأۡخُذُهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 67,
+        "end": 70,
+        "focusStart": 69,
+        "focusEnd": 70
+      },
+      "targets": [
+        {
+          "offset": 69,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:255",
+      "printedPage": 42,
+      "pdfPage": 51,
+      "line": 9,
+      "word": "لَّهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 95,
+        "end": 98,
+        "focusStart": 97,
+        "focusEnd": 98
+      },
+      "targets": [
+        {
+          "offset": 97,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:255",
+      "printedPage": 42,
+      "pdfPage": 51,
+      "line": 10,
+      "word": "بِإِذۡنِهِۦۚ",
+      "span": {
+        "ruleId": "madd-silah-sughra.2",
+        "start": 192,
+        "end": 195,
+        "focusStart": 194,
+        "focusEnd": 195
+      },
+      "targets": [
+        {
+          "offset": 194,
+          "char": "ۦ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.2"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:255",
+      "printedPage": 42,
+      "pdfPage": 51,
+      "line": 12,
+      "word": "يَـُٔودُهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 371,
+        "end": 374,
+        "focusStart": 373,
+        "focusEnd": 374
+      },
+      "targets": [
+        {
+          "offset": 373,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:264",
+      "printedPage": 44,
+      "pdfPage": 53,
+      "line": 12,
+      "word": "رِئَآءَ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 115,
+        "end": 120,
+        "focusStart": 117,
+        "focusEnd": 119
+      },
+      "targets": [
+        {
+          "offset": 117,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 118,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "2:275",
+      "printedPage": 47,
+      "pdfPage": 56,
+      "line": 3,
+      "word": "جَآءَهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 252,
+        "end": 255,
+        "focusStart": 254,
+        "focusEnd": 255
+      },
+      "targets": [
+        {
+          "offset": 254,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:275",
+      "printedPage": 47,
+      "pdfPage": 56,
+      "line": 4,
+      "word": "فَلَهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 297,
+        "end": 300,
+        "focusStart": 299,
+        "focusEnd": 300
+      },
+      "targets": [
+        {
+          "offset": 299,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:282",
+      "printedPage": 48,
+      "pdfPage": 57,
+      "line": 8,
+      "word": "ٱلشُّهَدَآءِ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 588,
+        "end": 593,
+        "focusStart": 590,
+        "focusEnd": 592
+      },
+      "targets": [
+        {
+          "offset": 590,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 591,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "2:282",
+      "printedPage": 48,
+      "pdfPage": 57,
+      "line": 9,
+      "word": "ٱلشُّهَدَآءُ",
+      "span": {
+        "ruleId": "madd-muttasil.1",
+        "start": 680,
+        "end": 685,
+        "focusStart": 682,
+        "focusEnd": 684
+      },
+      "targets": [
+        {
+          "offset": 682,
+          "char": "ا",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        },
+        {
+          "offset": 683,
+          "char": "ٓ",
+          "color": "#ff1f3a",
+          "id": "madd-muttasil.1"
+        }
+      ],
+      "observedFamily": "red"
+    },
+    {
+      "ref": "2:283",
+      "printedPage": 49,
+      "pdfPage": 58,
+      "line": 2,
+      "word": "أَمَٰنَتَهُۥ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 151,
+        "end": 154,
+        "focusStart": 153,
+        "focusEnd": 154
+      },
+      "targets": [
+        {
+          "offset": 153,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:283",
+      "printedPage": 49,
+      "pdfPage": 58,
+      "line": 3,
+      "word": "رَبَّهُۥۗ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 180,
+        "end": 183,
+        "focusStart": 182,
+        "focusEnd": 183
+      },
+      "targets": [
+        {
+          "offset": 182,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    },
+    {
+      "ref": "2:283",
+      "printedPage": 49,
+      "pdfPage": 58,
+      "line": 4,
+      "word": "قَلۡبُهُۥۗ",
+      "span": {
+        "ruleId": "madd-silah-sughra.1",
+        "start": 261,
+        "end": 264,
+        "focusStart": 263,
+        "focusEnd": 264
+      },
+      "targets": [
+        {
+          "offset": 263,
+          "char": "ۥ",
+          "color": "#e8b830",
+          "id": "madd-silah-sughra.1"
+        }
+      ],
+      "observedFamily": "gold"
+    }
+  ]
+}
