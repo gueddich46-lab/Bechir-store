@@ -74,6 +74,7 @@ jobs:
           newsign="$(sed -n 's/^.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/new-cert.txt" | sort -u)"
           test -n "$newsign"
           test "$oldsign" = "$newsign"
+          echo "Permanent signer matches"
           "$bt/aapt" dump badging "$apk" > "$RUNNER_TEMP/new-badging.txt"
           grep -Fq "package: name='com.bechir.store' versionCode='19' versionName='2.1.6'" "$RUNNER_TEMP/new-badging.txt"
           grep -Fxq "application-label:'متجر بشير'" "$RUNNER_TEMP/new-badging.txt"
@@ -81,8 +82,9 @@ jobs:
           "$bt/aapt" dump permissions "$old" > "$RUNNER_TEMP/old-perms"
           "$bt/aapt" dump permissions "$apk" > "$RUNNER_TEMP/new-perms"
           cmp "$RUNNER_TEMP/old-perms" "$RUNNER_TEMP/new-perms"
-          grep -Eq "^application-icon-[0-9]+:.*store_brand_b" "$RUNNER_TEMP/new-badging.txt"
-          python3 store-android/verify_identity.py "$apk"
+          echo "Permissions match"
+          grep -E "^package:|^application:" "$RUNNER_TEMP/new-badging.txt"
+          python3 store-android/verify_identity.py "$apk" "$RUNNER_TEMP/new-badging.txt"
           python3 store-android/verify_robot_review.py verify "$old" "$apk"
           mkdir -p candidate-output
           cp "$apk" candidate-output/BECHIR-STORE-2.1.6-IDENTITY-REVIEW.apk
