@@ -31,6 +31,11 @@ import android.webkit.URLUtil;
 import android.widget.Toast;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.Gravity;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.os.Handler;
+import android.os.Looper;
 import java.io.File;
 import java.util.HashMap;
 import java.util.Locale;
@@ -42,23 +47,50 @@ public class MainActivity extends Activity {
     private static final String MIME = "application/vnd.android.package-archive";
     private WebView web;
     private Transfers transfers;
+    private FrameLayout startupRoot;
+    private FrameLayout startupCover;
+    private boolean startupReleased;
+    private final Handler startupHandler = new Handler(Looper.getMainLooper());
+    private final Runnable startupFailsafe = () -> releaseStartup();
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setStatusBarColor(Color.WHITE);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        // Render the approved artwork natively while the local WebView initializes.
+        startupRoot = new FrameLayout(this);
+        startupRoot.setBackgroundColor(Color.WHITE);
+        startupCover = new FrameLayout(this);
+        startupCover.setBackgroundColor(Color.WHITE);
+        startupCover.setClickable(true);
+        ImageView startupRobot = new ImageView(this);
+        startupRobot.setImageResource(R.drawable.store_intro_robot);
+        startupRobot.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        startupRobot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        float density = getResources().getDisplayMetrics().density;
+        FrameLayout.LayoutParams robotParams = new FrameLayout.LayoutParams(
+                Math.round(108*density), Math.round(108*density*128/99), Gravity.CENTER);
+        startupCover.addView(startupRobot, robotParams);
+        startupCover.addOnLayoutChangeListener((view,l,t,r,b,ol,ot,or,ob) -> {
+            int width = Math.round(Math.min(Math.min(144*density, Math.max(106*density,(r-l)*.30f)),(b-t)*.42f));
+            if(width<=0 || robotParams.width==width) return;
+            robotParams.width=width; robotParams.height=Math.round(width*128f/99f);
+            startupRobot.setLayoutParams(robotParams);
+        });
+        startupRoot.addView(startupCover, new FrameLayout.LayoutParams(-1,-1));
+        setContentView(startupRoot);
         web = new WebView(this);
         if (Build.VERSION.SDK_INT >= 30) {
-            web.setFitsSystemWindows(false);
-            web.setOnApplyWindowInsetsListener((view, insets) -> {
+            startupRoot.setFitsSystemWindows(false);
+            startupRoot.setOnApplyWindowInsetsListener((view, insets) -> {
                 android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.statusBars()
                         | WindowInsets.Type.navigationBars() | WindowInsets.Type.displayCutout());
                 view.setPadding(bars.left,bars.top,bars.right,bars.bottom);
                 return insets;
             });
-        } else { web.setFitsSystemWindows(true); }
-        setContentView(web);
-        web.requestApplyInsets();
+        } else { startupRoot.setFitsSystemWindows(true); }
+        startupRoot.addView(web,0,new FrameLayout.LayoutParams(-1,-1));
+        startupRoot.requestApplyInsets();
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -71,12 +103,19 @@ public class MainActivity extends Activity {
         s.setBlockNetworkLoads(true);
         s.setSupportMultipleWindows(false);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
-        s.setUserAgentString(s.getUserAgentString()+" BECHIR_STORE_ANDROID");
+        s.setUserAgentString(s.getUserAgentString()+" BECHIR_STORE_ANDROID BECHIR_STORE_STARTUP");
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         transfers = new Transfers();
         web.addJavascriptInterface(transfers,"BechirDownloads");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view,String url) {
+                if (!STORE.equals(url) || startupReleased || isFinishing() || isDestroyed()) return;
+                // Keep the native cover until the local page can present its first visual frame.
+                view.postVisualStateCallback(1L,new WebView.VisualStateCallback(){
+                    @Override public void onComplete(long requestId){releaseStartup();}
+                });
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view,String url) { return handle(url); }
             @Override public boolean shouldOverrideUrlLoading(WebView view,android.webkit.WebResourceRequest request) {
                 return !request.isForMainFrame() || handle(request.getUrl().toString());
@@ -88,7 +127,16 @@ public class MainActivity extends Activity {
             else toast("رابط التنزيل غير معتمد");
         });
         // On every launch use the bundled page only; no untrusted restored remote history.
+        startupHandler.postDelayed(startupFailsafe,5000);
         web.loadUrl(STORE);
+    }
+    private void releaseStartup(){
+        if(startupReleased || isFinishing() || isDestroyed())return;
+        startupReleased=true;
+        startupHandler.removeCallbacks(startupFailsafe);
+        if(startupCover!=null){startupRoot.removeView(startupCover);startupCover=null;}
+        // One handoff only: start the existing blink and hop after the cover is removed.
+        if(web!=null)web.evaluateJavascript("if(window.bechirBeginEntrance)window.bechirBeginEntrance();",null);
     }
     private int indexOf(String url) {return transfers==null?-1:transfers.indexOfUrl(url);}
     private boolean handle(String url) {
@@ -396,7 +444,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume(){super.onResume();if(transfers!=null)transfers.invalidateApps();}
     @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
-    @Override protected void onDestroy(){if(web!=null){web.removeJavascriptInterface("BechirDownloads");web.destroy();}super.onDestroy();}
+    @Override protected void onDestroy(){startupReleased=true;startupHandler.removeCallbacks(startupFailsafe);if(web!=null){web.removeJavascriptInterface("BechirDownloads");web.destroy();}super.onDestroy();}
 }
 
 
