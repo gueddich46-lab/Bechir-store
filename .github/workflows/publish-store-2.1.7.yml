@@ -1,0 +1,40 @@
+name: Publish approved BECHIR Store 2.1.7
+on:
+  push:
+    branches: [store-v2.1.7-release]
+    paths: ['.github/workflows/publish-store-2.1.7.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/store-v2.1.7-release'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify exact tested artifact identity and APK checksum
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17447196824" > artifact.json
+          jq -e '.id == 17447196824 and .name == "BECHIR-STORE-2.1.7-STARTUP-REVIEW" and .expired == false and .workflow_run.id == 50822986771 and .workflow_run.head_sha == "0f7f6e83ab93250fef0830c115e4e66d5b3764f6" and .digest == "sha256:97883d69b1c5753cc3d88e4e96509952c31f77535454c98ed8ebebf97b91147f"' artifact.json
+          gh run download 50822986771 -R "$GITHUB_REPOSITORY" -n BECHIR-STORE-2.1.7-STARTUP-REVIEW -D review
+          (cd review && sha256sum -c SHA256.txt)
+          mkdir dist
+          cp review/BECHIR-STORE-2.1.7-STARTUP-REVIEW.apk dist/BECHIR-STORE-OFFICIAL-2.1.7.apk
+          cmp review/BECHIR-STORE-2.1.7-STARTUP-REVIEW.apk dist/BECHIR-STORE-OFFICIAL-2.1.7.apk
+          (cd dist && sha256sum BECHIR-STORE-OFFICIAL-2.1.7.apk > SHA256.txt)
+          cat dist/SHA256.txt
+      - name: Publish exact signed APK, retain previous releases
+        run: |
+          set -euo pipefail
+          if gh release view store-v2.1.7 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite"
+            exit 1
+          fi
+          gh release create store-v2.1.7 dist/BECHIR-STORE-OFFICIAL-2.1.7.apk dist/SHA256.txt -R "$GITHUB_REPOSITORY" --target 0f7f6e83ab93250fef0830c115e4e66d5b3764f6 --title "BECHIR STORE 2.1.7 — Official" --notes "Owner-approved exact tested signed APK. New B launcher, BECHIR Smart Robot, one blink and hop entrance and native startup cover. Same permanent signing key, package and catalog. No rebuild. Previous versions retained for reference." --latest
+          gh release download store-v2.1.7 -R "$GITHUB_REPOSITORY" -D verify
+          (cd verify && sha256sum -c SHA256.txt)
+          cmp dist/BECHIR-STORE-OFFICIAL-2.1.7.apk verify/BECHIR-STORE-OFFICIAL-2.1.7.apk
+          echo "Published exact approved APK; public release download matches byte-for-byte."
