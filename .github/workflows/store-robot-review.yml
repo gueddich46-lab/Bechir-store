@@ -1,4 +1,4 @@
-name: Build BECHIR Store 2.1.5 Robot review (no publication)
+name: Build BECHIR Store 2.1.6 Identity review (no publication)
 on:
   push:
     branches: [store-smart-robot-2.1.5-review]
@@ -32,6 +32,7 @@ jobs:
           npx playwright install --with-deps chromium
           node store-android/download-wave.test.cjs
           node store-android/robot-browser.test.cjs
+          node store-android/identity-browser.test.cjs
       - name: Install Android SDK
         run: |
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -74,19 +75,20 @@ jobs:
           test -n "$newsign"
           test "$oldsign" = "$newsign"
           "$bt/aapt" dump badging "$apk" > "$RUNNER_TEMP/new-badging.txt"
-          grep -Fq "package: name='com.bechir.store' versionCode='18' versionName='2.1.5'" "$RUNNER_TEMP/new-badging.txt"
+          grep -Fq "package: name='com.bechir.store' versionCode='19' versionName='2.1.6'" "$RUNNER_TEMP/new-badging.txt"
           grep -Fxq "application-label:'متجر بشير'" "$RUNNER_TEMP/new-badging.txt"
           if grep -q '^application-debuggable' "$RUNNER_TEMP/new-badging.txt"; then exit 1; fi
           "$bt/aapt" dump permissions "$old" > "$RUNNER_TEMP/old-perms"
           "$bt/aapt" dump permissions "$apk" > "$RUNNER_TEMP/new-perms"
           cmp "$RUNNER_TEMP/old-perms" "$RUNNER_TEMP/new-perms"
-          cmp icons/bechir_store_logo.png store-android/app/src/main/res/drawable-nodpi/store_launcher.png
+          grep -Eq "^application-icon-[0-9]+:.*store_brand_b" "$RUNNER_TEMP/new-badging.txt"
+          python3 store-android/verify_identity.py "$apk"
           python3 store-android/verify_robot_review.py verify "$old" "$apk"
           mkdir -p candidate-output
-          cp "$apk" candidate-output/BECHIR-STORE-2.1.5-ROBOT-REVIEW.apk
-          (cd candidate-output && sha256sum BECHIR-STORE-2.1.5-ROBOT-REVIEW.apk > SHA256.txt)
+          cp "$apk" candidate-output/BECHIR-STORE-2.1.6-IDENTITY-REVIEW.apk
+          (cd candidate-output && sha256sum BECHIR-STORE-2.1.6-IDENTITY-REVIEW.apk > SHA256.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: BECHIR-STORE-2.1.5-ROBOT-REVIEW
+          name: BECHIR-STORE-2.1.6-IDENTITY-REVIEW
           path: candidate-output/
           if-no-files-found: error
