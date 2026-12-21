@@ -1,0 +1,92 @@
+name: Build BECHIR Store 2.1.5 Robot review (no publication)
+on:
+  push:
+    branches: [store-smart-robot-2.1.5-review]
+    paths: ['store-android/**', '.github/workflows/store-robot-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  signed-review:
+    if: github.ref == 'refs/heads/store-smart-robot-2.1.5-review'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Test existing downloader UI and Robot review
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node store-android/download-wave.test.cjs
+          node store-android/robot-browser.test.cjs
+      - name: Install Android SDK
+        run: |
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdk" --licenses >/dev/null || true
+          "$sdk" "platforms;android-35" "build-tools;35.0.0"
+      - name: Restore verified assets from exact official 2.1.4 APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 50507993407 -R "$GITHUB_REPOSITORY" -n BECHIR-STORE-OFFICIAL-2.1.4-APK -D "$RUNNER_TEMP/store214"
+          (cd "$RUNNER_TEMP/store214" && sha256sum -c SHA256.txt)
+          old="$RUNNER_TEMP/store214/BECHIR-STORE-OFFICIAL-2.1.4.apk"
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/apksigner" verify --print-certs "$old" > "$RUNNER_TEMP/old-cert.txt"
+          "$bt/aapt" dump badging "$old" > "$RUNNER_TEMP/old-badging.txt"
+          grep -Fq "package: name='com.bechir.store' versionCode='17' versionName='2.1.4'" "$RUNNER_TEMP/old-badging.txt"
+          python3 store-android/verify_robot_review.py restore "$old"
+      - name: Sign and verify candidate against official package
+        env:
+          BECHIR_STORE_KEYSTORE_B64: ${{ secrets.BECHIR_STORE_KEYSTORE_B64 }}
+          BECHIR_STORE_KEYSTORE_PASSWORD: ${{ secrets.BECHIR_STORE_KEYSTORE_PASSWORD }}
+          BECHIR_STORE_KEY_ALIAS: ${{ secrets.BECHIR_STORE_KEY_ALIAS }}
+          BECHIR_STORE_KEY_PASSWORD: ${{ secrets.BECHIR_STORE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export BECHIR_STORE_KEYSTORE_PATH="$RUNNER_TEMP/bechir-store.jks"
+          trap 'rm -f "$BECHIR_STORE_KEYSTORE_PATH"' EXIT
+          printf '%s' "$BECHIR_STORE_KEYSTORE_B64" | base64 -d > "$BECHIR_STORE_KEYSTORE_PATH"
+          test -s "$BECHIR_STORE_KEYSTORE_PATH"
+          unset BECHIR_STORE_KEYSTORE_B64
+          (cd store-android && gradle --no-daemon assembleRelease)
+          apk=store-android/app/build/outputs/apk/release/app-release.apk
+          old="$RUNNER_TEMP/store214/BECHIR-STORE-OFFICIAL-2.1.4.apk"
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/new-cert.txt"
+          oldsign="$(sed -n 's/^.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/old-cert.txt" | sort -u)"
+          newsign="$(sed -n 's/^.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/new-cert.txt" | sort -u)"
+          test -n "$newsign"
+          test "$oldsign" = "$newsign"
+          "$bt/aapt" dump badging "$apk" > "$RUNNER_TEMP/new-badging.txt"
+          grep -Fq "package: name='com.bechir.store' versionCode='18' versionName='2.1.5'" "$RUNNER_TEMP/new-badging.txt"
+          grep -Fxq "application-label:'متجر بشير'" "$RUNNER_TEMP/new-badging.txt"
+          if grep -q '^application-debuggable' "$RUNNER_TEMP/new-badging.txt"; then exit 1; fi
+          "$bt/aapt" dump permissions "$old" > "$RUNNER_TEMP/old-perms"
+          "$bt/aapt" dump permissions "$apk" > "$RUNNER_TEMP/new-perms"
+          cmp "$RUNNER_TEMP/old-perms" "$RUNNER_TEMP/new-perms"
+          cmp icons/bechir_store_logo.png store-android/app/src/main/res/drawable-nodpi/store_launcher.png
+          python3 store-android/verify_robot_review.py verify "$old" "$apk"
+          mkdir -p candidate-output
+          cp "$apk" candidate-output/BECHIR-STORE-2.1.5-ROBOT-REVIEW.apk
+          (cd candidate-output && sha256sum BECHIR-STORE-2.1.5-ROBOT-REVIEW.apk > SHA256.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BECHIR-STORE-2.1.5-ROBOT-REVIEW
+          path: candidate-output/
+          if-no-files-found: error
