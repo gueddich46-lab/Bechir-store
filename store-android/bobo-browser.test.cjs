@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
  try {
- for(const config of [{width:360,height:780},{width:800,height:1100},{width:780,height:360},{width:1100,height:800}]){
+ for(const config of [{width:320,height:568},{width:360,height:780},{width:800,height:1100},{width:780,height:360},{width:1100,height:800}]){
   const page=await browser.newPage({viewport:config,userAgent:'Mozilla/5.0 BECHIR_STORE_ANDROID BECHIR_STORE_STARTUP',reducedMotion:config.width===800?'reduce':'no-preference'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:')?r.continue():r.abort());
   await page.addInitScript(()=>{window.fixture={state:'idle',bytes:0,total:-1,app:{kind:'available'}};window.calls=[];window.spoken=[];window.BechirVoice={say:t=>spoken.push(t),stop:()=>{}};window.BechirDownloads={snapshot:()=>JSON.stringify({'1':fixture}),start:()=>JSON.stringify({status:fixture={state:'queued',bytes:0,total:100,app:{kind:'available'}}}),install:()=>JSON.stringify({status:fixture}),cancel:()=>JSON.stringify({status:fixture={state:'idle',bytes:0,total:100,app:{kind:'available'}}})}});
@@ -14,7 +14,7 @@ const {chromium}=require('playwright');
   assert.ok(await intro.isVisible());assert.equal(await intro.locator('.eyeUnit').count(),2);assert.equal(await stage.locator('.eyeUnit').count(),2);assert.equal(await robot.getAttribute('data-revealed'),null);
   await page.evaluate(()=>window.bechirBeginEntrance());await intro.waitFor({state:'hidden'});await page.locator('#bechirRobot[data-revealed="true"]').waitFor({state:'visible'});
   assert.equal(await dock.getAttribute('data-bobo'),'true');await page.waitForTimeout(260);assert.equal(await dock.locator('.logo').evaluate(e=>getComputedStyle(e).opacity),'0');assert.equal(await stage.getAttribute('data-bobo-mode'),'wave');
-  await page.waitForTimeout(250);const bounds=await robot.boundingBox();assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=config.width+1);
+  await page.waitForTimeout(250);const bounds=await robot.boundingBox();assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=config.width+1); const expected=config.width<350?64:config.width>=700&&config.height>=550?88:72;assert.equal(bounds.width,expected);const anchor=await dock.boundingBox();assert.equal(anchor.width,expected);const search=await page.locator('#search').boundingBox();assert.ok(bounds.x+bounds.width<=search.x+1,'enlarged BO-BO must not cover search');assert.ok(search.width>=40,'usable search input');
   assert.deepEqual(await page.evaluate(()=>spoken),[]);await robot.click();await page.locator('#robotBubble').waitFor();assert.equal(await page.locator('#boboMoves option').count(),32);
   await page.locator('#boboMoves').selectOption('laugh');assert.equal(await stage.getAttribute('data-bobo-mode'),'laugh');assert.equal(await stage.locator('.eyeUnit').count(),2);assert.equal(await stage.locator('.eLaugh.hide').count(),1);
   await page.locator('#boboVoice').click();assert.equal(await page.locator('#boboVoice').getAttribute('aria-pressed'),'true');assert.ok((await page.evaluate(()=>spoken))[0].includes('بُوبُو'));await page.locator('#boboVoice').click();

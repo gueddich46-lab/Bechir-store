@@ -105,10 +105,10 @@ public class MainActivity extends Activity {
         startupRobot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         float density = getResources().getDisplayMetrics().density;
         FrameLayout.LayoutParams robotParams = new FrameLayout.LayoutParams(
-                Math.round(108*density), Math.round(108*density*262/224), Gravity.CENTER);
+                Math.round(140*density), Math.round(140*density*262/224), Gravity.CENTER);
         startupCover.addView(startupRobot, robotParams);
         startupCover.addOnLayoutChangeListener((view,l,t,r,b,ol,ot,or,ob) -> {
-            int width = Math.round(Math.min(Math.min(144*density, Math.max(106*density,(r-l)*.30f)),(b-t)*.42f));
+            int width = Math.round(Math.min(Math.min(196*density, Math.max(140*density,(r-l)*.43f)),(b-t)*.46f));
             if(width<=0 || robotParams.width==width) return;
             robotParams.width=width; robotParams.height=Math.round(width*262f/224f);
             startupRobot.setLayoutParams(robotParams);

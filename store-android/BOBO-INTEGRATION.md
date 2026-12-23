@@ -6,3 +6,7 @@ The requested branch initially pointed at the old main tree (`8fcb60e97dde8224c0
 - Existing native download, installation, uninstall, signature checks, catalog fallback and live catalog URL retained. No fake download completion. Voice is opt-in with original Arabic vocalization dictionary and offline native Arabic TTS if installed. No microphone permission or network access added.
 - Animation idle at approximately 24 frames/s, paused in background, reduced-motion support; native screen starts with new static artwork and transitions into web animation. Existing B launcher is unchanged. Actual battery use, audio, phone/tablet interactions and Android installer need hardware verification.
 - Build is a signed candidate only; official package com.bechir.store, version code 21 (2.1.8), same permanent signer required. CI compares the original APK and new one; no release/publish step.
+
+## 2.1.9 — larger BO-BO only
+
+Starting from signed 2.1.8 review commit `3f07711d04ef752133476bb0bc17523c73077177`, enlarged the responsive header/floating mascot from 54×58 to 64×75 on narrow phones, 72×84 on typical phones, and 88×103 on tablets. The vector renderer, eye paths, colors, movements, transfer logic, voice, launcher B, catalog and package remain unchanged. The native startup artwork is rendered losslessly at 672×786 from the same approved SVG, with a larger but viewport-limited intro. Tests check the header does not cover search at narrow, standard, landscape and tablet dimensions. Signed candidate code 22 only; no publication.
