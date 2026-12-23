@@ -47,39 +47,46 @@ public class MainActivity extends Activity {
     private static final String MIME = "application/vnd.android.package-archive";
     private WebView web;
     private Transfers transfers;
-    private android.speech.tts.TextToSpeech boboTts;
-    private boolean boboVoiceReady;
+    private android.media.MediaPlayer boboPlayer;
     private boolean boboForeground;
-    private String boboPendingSpeech;
-    private void boboSayNow(String text){
-        if(!boboForeground || !boboVoiceReady || boboTts==null || text==null)return;
-        boboTts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,"bobo");
+    private void stopBoboVoice(){
+        android.media.MediaPlayer old=boboPlayer;boboPlayer=null;
+        if(old!=null){try{old.release();}catch(RuntimeException ignored){}}
     }
-    private void stopBoboVoice(){ boboPendingSpeech=null; if(boboTts!=null)boboTts.stop(); }
+    private void playAm6Clip(String text){
+        if(!boboForeground||isFinishing()||isDestroyed())return;
+        stopBoboVoice();
+        // Only generated AM6 clips. Unknown future descriptions get a generic
+        // same-voice prompt while the complete text stays on screen.
+        android.content.res.AssetFileDescriptor opened;
+        try{opened=getAssets().openFd(BoboAm6Key.forText(text));}
+        catch(java.io.IOException absent){
+            try{opened=getAssets().openFd("am6/fallback.ogg");}
+            catch(java.io.IOException unavailable){toast("صوت AM6 غير متاح");return;}
+        }
+        android.media.MediaPlayer p=new android.media.MediaPlayer();boboPlayer=p;
+        try(android.content.res.AssetFileDescriptor clip=opened){
+            p.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_ASSISTANT)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            p.setDataSource(clip.getFileDescriptor(),clip.getStartOffset(),clip.getLength());
+            p.setOnPreparedListener(player->{
+                if(boboPlayer!=player)return;
+                if(!boboForeground||isFinishing()||isDestroyed()){stopBoboVoice();return;}
+                try{player.start();}catch(RuntimeException failure){stopBoboVoice();}
+            });
+            p.setOnCompletionListener(player->{if(boboPlayer==player)stopBoboVoice();});
+            p.setOnErrorListener((player,what,extra)->{if(boboPlayer==player){stopBoboVoice();if(boboForeground)toast("تعذر تشغيل صوت AM6");}return true;});
+            p.prepareAsync();
+        }catch(java.io.IOException|RuntimeException failure){
+            if(boboPlayer==p)stopBoboVoice();
+            if(boboForeground)toast("تعذر تشغيل صوت AM6");
+        }
+    }
     public final class BoboVoice {
         @JavascriptInterface public void say(String text){
             if(text==null||text.length()>300||text.trim().isEmpty())return;
-            runOnUiThread(()->{
-                if(!boboForeground||isFinishing()||isDestroyed())return;
-                if(boboVoiceReady){boboSayNow(text);return;}
-                boboPendingSpeech=text;
-                if(boboTts!=null)return;
-                boboTts=new android.speech.tts.TextToSpeech(MainActivity.this,status->startupHandler.post(()->{
-                    if(isDestroyed()||boboTts==null)return;
-                    try {
-                        if(status==android.speech.tts.TextToSpeech.SUCCESS){
-                            android.speech.tts.Voice best=null;
-                            for(android.speech.tts.Voice v:boboTts.getVoices()){
-                                if(!"ar".equals(v.getLocale().getLanguage())||v.isNetworkConnectionRequired())continue;
-                                if(best==null||v.getQuality()>best.getQuality())best=v;
-                            }
-                            if(best!=null&&boboTts.setVoice(best)==android.speech.tts.TextToSpeech.SUCCESS){boboVoiceReady=true;boboTts.setSpeechRate(.86f);boboTts.setPitch(1f);}
-                        }
-                    } catch(RuntimeException ignored){}
-                    String pending=boboPendingSpeech;boboPendingSpeech=null;
-                    if(boboVoiceReady)boboSayNow(pending);else if(boboForeground)toast("الصوت العربي دون إنترنت غير متاح على الجهاز");
-                }));
-            });
+            runOnUiThread(()->playAm6Clip(text));
         }
         @JavascriptInterface public void stop(){runOnUiThread(()->stopBoboVoice());}
     }
@@ -492,7 +499,7 @@ public class MainActivity extends Activity {
     @Override protected void onResume(){super.onResume();boboForeground=true;if(web!=null)web.evaluateJavascript("if(window.boboNativeVisibility)window.boboNativeVisibility(true)",null);if(transfers!=null)transfers.invalidateApps();}
     @Override protected void onPause(){boboForeground=false;stopBoboVoice();if(web!=null)web.evaluateJavascript("if(window.boboNativeVisibility)window.boboNativeVisibility(false)",null);super.onPause();}
     @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
-    @Override protected void onDestroy(){startupReleased=true;startupHandler.removeCallbacks(startupFailsafe);stopBoboVoice();if(boboTts!=null){boboTts.shutdown();boboTts=null;}if(web!=null){web.removeJavascriptInterface("BechirVoice");web.removeJavascriptInterface("BechirDownloads");web.destroy();}super.onDestroy();}
+    @Override protected void onDestroy(){startupReleased=true;startupHandler.removeCallbacks(startupFailsafe);stopBoboVoice();if(web!=null){web.removeJavascriptInterface("BechirVoice");web.removeJavascriptInterface("BechirDownloads");web.destroy();}super.onDestroy();}
 }
 
 

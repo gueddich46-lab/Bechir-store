@@ -12,7 +12,7 @@ with zipfile.ZipFile(old) as a:
  assert base64.b64decode(assets(new)['robot'].split(',')[1])==(root/'res/drawable-nodpi/store_intro_robot.webp').read_bytes()
  if len(sys.argv)>2:
   with zipfile.ZipFile(sys.argv[2]) as b:
-   assert set(p for p in a.namelist() if p.startswith('assets/'))==set(p for p in b.namelist() if p.startswith('assets/'))
+   assert set(p for p in a.namelist() if p.startswith('assets/'))==set(p for p in b.namelist() if p.startswith('assets/') and not p.startswith('assets/am6/'))
    assert b.read('assets/index.html')==new
    assert b.read('assets/catalog-meta.json')==a.read('assets/catalog-meta.json')
 print('PASS exact published baseline, fallback catalog, package metadata and B artwork')

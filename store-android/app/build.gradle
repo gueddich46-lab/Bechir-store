@@ -6,8 +6,8 @@ android {
         applicationId 'com.bechir.store'
         minSdk 26
         targetSdk 35
-        versionCode 27
-        versionName '2.1.14'
+        versionCode 28
+        versionName '2.1.15'
     }
     signingConfigs {
         release {
@@ -26,6 +26,7 @@ android {
             if (System.getenv('BECHIR_STORE_KEYSTORE_PATH')) signingConfig signingConfigs.release
         }
     }
+    androidResources { noCompress += ['ogg'] }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -34,3 +35,11 @@ android {
 
 
 
+
+tasks.named('preBuild').configure {
+    doFirst {
+        if (!file('src/main/assets/am6/manifest.json').isFile() || fileTree('src/main/assets/am6') { include '*.ogg' }.files.size() != 44) {
+            throw new GradleException('Generate pinned AM6 clips with python scripts/prepare_am6_store.py before building.')
+        }
+    }
+}
