@@ -567,7 +567,7 @@ window.Bobo={mount:Mascot,durations:dur,vocalize:vocalize};
  let voiceEnabled=false;try{voiceEnabled=localStorage.getItem('bobo-voice')==='1'}catch(e){};let lastSpoken='',lastSpeechAt=0;
  function stopVoice(){lastSpoken='';lastSpeechAt=0;if(window.BechirVoice)window.BechirVoice.stop();if(window.speechSynthesis)window.speechSynthesis.cancel()}
  function speak(text){const now=Date.now();if(!voiceEnabled||document.hidden||!text||(text===lastSpoken&&now-lastSpeechAt<900))return;lastSpoken=text;lastSpeechAt=now;const marked=Bobo.vocalize(text).slice(0,300);if(window.BechirVoice){window.BechirVoice.say(marked);return}const synth=window.speechSynthesis;if(!synth||!window.SpeechSynthesisUtterance)return;const voices=synth.getVoices().filter(v=>v.localService&&/^ar(?:[-_]|$)/i.test(v.lang));if(!voices.length)return;const v=voices.sort((a,b)=>(/natural|neural|premium|enhanced/i.test(b.name)?10:0)-(/natural|neural|premium|enhanced/i.test(a.name)?10:0))[0];synth.cancel();const u=new SpeechSynthesisUtterance(marked);u.voice=v;u.lang=v.lang;u.rate=.86;u.pitch=1;synth.speak(u)}
- function mood(m,ms){if(revealed){if(['work','load','party','sad','alert','search'].includes(m)&&stage.dataset.motion)cancelDemo();mascot.play(m,ms===undefined?(Bobo.durations[m]||2200):ms)}}
+ let manualMoodUntil=0;function mood(m,ms){if(revealed){if(['work','load','party','sad','alert','search'].includes(m)&&stage.dataset.motion)cancelDemo();mascot.play(m,ms===undefined?(Bobo.durations[m]||2200):ms)}}
  let motionTimer=0,demoAnimation=null;
  function cancelDemo(){clearTimeout(motionTimer);if(demoAnimation){demoAnimation.cancel();demoAnimation=null}stage.dataset.motion='';mascot.motion('')}
  function demoMotion(m){cancelDemo();if(m==='home'){returnHome();return}if(reduce.matches)return;
@@ -589,7 +589,7 @@ window.Bobo={mount:Mascot,durations:dur,vocalize:vocalize};
  document.body.append(bubble);
  const voiceBtn=id('boboVoice'),settingsVoiceBtn=id('settingsBoboVoice'),moves=id('boboMoves');function voiceLabel(){for(const b of [voiceBtn,settingsVoiceBtn]){b.setAttribute('aria-pressed',String(voiceEnabled));b.textContent=voiceEnabled?'الصوت: مفتوح':'الصوت: مغلق'}}function toggleVoice(){voiceEnabled=!voiceEnabled;try{localStorage.setItem('bobo-voice',voiceEnabled?'1':'0')}catch(e){};voiceLabel();stopVoice();if(voiceEnabled)speak('أَهْلًا بِكَ، أَنَا بُوبُو.')}voiceLabel();voiceBtn.onclick=toggleVoice;settingsVoiceBtn.onclick=toggleVoice;
  const movesLabels={work:'عمل',idle:'هدوء',wave:'ترحيب',sleep:'نوم',think:'تفكير',wow:'دهشة',love:'حب',angry:'غضب',dance:'رقص',party:'احتفال',yes:'موافقة',no:'رفض',ok:'نجاح',error:'خطأ',load:'تحميل',search:'بحث',read:'قراءة',music:'موسيقى',eat:'أكل',charge:'شحن',alert:'تنبيه',smile:'ابتسامة',laugh:'ضحك',sad:'حزن',jump:'قفز',happy:'فرح',spin:'دوران في المكان',tour:'تجوّل',walk:'مشي',fly:'طيران',hop:'وثب',roll:'دوران',teleport:'اختفاء وظهور',home:'عودة'};
- for(const [m,label] of Object.entries(movesLabels)){const option=document.createElement('option');option.value=m;option.textContent=label;moves.append(option)}moves.onchange=()=>{const m=moves.value;moves.value='';if(Object.hasOwn(Bobo.durations,m))mood(m);else if(m)demoMotion(m)};
+ for(const [m,label] of Object.entries(movesLabels)){const option=document.createElement('option');option.value=m;option.textContent=label;moves.append(option)}moves.onchange=()=>{const m=moves.value;moves.value='';if(Object.hasOwn(Bobo.durations,m)){manualMoodUntil=Date.now()+(Bobo.durations[m]||2200);mood(m)}else if(m){manualMoodUntil=0;demoMotion(m)}};
  const inline=document.createElement('div');inline.id='robotInline';inline.hidden=true;
  const halo=document.createElement('div');halo.id='smartRobotHalo';halo.hidden=true;halo.setAttribute('aria-hidden','true');document.body.append(halo);
  let RW=robot.offsetWidth||72,RH=robot.offsetHeight||84;
@@ -698,7 +698,7 @@ window.Bobo={mount:Mascot,durations:dur,vocalize:vocalize};
  }
  function schedule(){if(!layoutFrame)layoutFrame=requestAnimationFrame(layout)}
  function mark(e,lit=true){if(target)target.classList.remove('smart-robot-target');target=e;litTarget=!!(lit&&e&&e!==anchor);if(litTarget)e.classList.add('smart-robot-target');else halo.hidden=true}
- function clear(){cancelDemo();stopFlight();stopVoice();clearTimeout(revealPulseTimer);stage.classList.remove('bobo-reveal');mood('idle',0);mascot.motion('');token++;clearTimeout(moveTimer);watch=null;clearTimeout(arrivalTimer);clearTimeout(joyTimer);robot.classList.remove('jump','flying','landed');mark(null);bubble.hidden=true;detachBubble();action=null}
+ function clear(){manualMoodUntil=0;cancelDemo();stopFlight();stopVoice();clearTimeout(revealPulseTimer);stage.classList.remove('bobo-reveal');mood('idle',0);mascot.motion('');token++;clearTimeout(moveTimer);watch=null;clearTimeout(arrivalTimer);clearTimeout(joyTimer);robot.classList.remove('jump','flying','landed');mark(null);bubble.hidden=true;detachBubble();action=null}
  function say(text,{button='',run=null,returnable=true}={}){
    msg.textContent=text;speak(text);go.hidden=!button;go.textContent=button;action=run;back.hidden=!returnable;bubble.hidden=false;if(!appPage.hidden&&['detail','download','live','done'].includes(mode))inlineBubble();else detachBubble();layout();if((mode==='download'||mode==='done')&&visible(detailBtn)&&rect(detailBtn).bottom>innerHeight-12)detailBtn.scrollIntoView({block:'nearest',behavior:reduce.matches?'auto':'smooth'});
  }
@@ -774,11 +774,12 @@ window.Bobo={mount:Mascot,durations:dur,vocalize:vocalize};
  }
  // No independent downloader: observe only the existing verified Android service.
  let previousStates=new Map(),previousUpdates=null,searchTimer=0;
- id('search').addEventListener('input',()=>{clearTimeout(searchTimer);if(!watch&&!['work','load'].includes(stage.dataset.boboMode)){mood('think',1000);searchTimer=setTimeout(()=>{if(!watch)mood('search',2300)},240)}});
+ id('search').addEventListener('input',()=>{clearTimeout(searchTimer);if(!watch&&(!['work','load'].includes(stage.dataset.boboMode)||manualMoodUntil>Date.now())){manualMoodUntil=0;mood('think',1000);searchTimer=setTimeout(()=>{if(!watch)mood('search',2300)},240)}});
  refreshTransfers=function(...args){const result=originalRefresh(...args);const guidedChanged=observeTransfer();let activeTransfer=null,completion=null;
  for(const [i,st] of Object.entries(transferStates)){const key=apps[Number(i)]?.key;if(!key)continue;const before=previousStates.get(key);if(busyStates.has(st.state))activeTransfer=st;if(before&&busyStates.has(before)&&['ready','failed'].includes(st.state))completion=st.state;previousStates.set(key,st.state)}
  const updates=activeApps().filter(a=>appKind(a)==='update').length;const newUpdate=updates>0&&(previousUpdates===null||updates>previousUpdates);previousUpdates=updates;
- if(guidedChanged){if(watch&&activeTransfer)mascot.progress(pct(activeTransfer))}else if(watch&&activeTransfer){mascot.progress(pct(activeTransfer))}else if(completion){mood(completion==='ready'?'party':'sad',3500);speak(completion==='ready'?'اِكْتَمَلَ التَّنْزِيلُ.':'تَعَذَّرَ التَّنْزِيلُ.')}else if(activeTransfer){mascot.progress(pct(activeTransfer));const wanted=activeTransfer.state==='running'?'work':'load';if(stage.dataset.boboMode!==wanted)mood(wanted,0)}else if(['work','load'].includes(stage.dataset.boboMode)){mood('idle',0)}else if(newUpdate){mood('alert',3000);speak('يُوجَدُ تَحْدِيثٌ مُتَاحٌ.')}return result};
+ if(activeTransfer||completion||newUpdate)manualMoodUntil=0;
+ if(guidedChanged){if(watch&&activeTransfer)mascot.progress(pct(activeTransfer))}else if(watch&&activeTransfer){mascot.progress(pct(activeTransfer))}else if(completion){mood(completion==='ready'?'party':'sad',3500);speak(completion==='ready'?'اِكْتَمَلَ التَّنْزِيلُ.':'تَعَذَّرَ التَّنْزِيلُ.')}else if(activeTransfer){mascot.progress(pct(activeTransfer));const wanted=activeTransfer.state==='running'?'work':'load';if(stage.dataset.boboMode!==wanted)mood(wanted,0)}else if(['work','load'].includes(stage.dataset.boboMode)&&Date.now()>=manualMoodUntil){mood('idle',0)}else if(newUpdate){mood('alert',3000);speak('يُوجَدُ تَحْدِيثٌ مُتَاحٌ.')}return result};
  nativeAction=function(method,...args){
    if(!nativeDownloads||!currentApp)return originalAction(method,...args);
    const a=currentApp;

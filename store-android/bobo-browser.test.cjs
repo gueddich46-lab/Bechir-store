@@ -21,7 +21,7 @@ const {chromium}=require('playwright');
   await page.waitForTimeout(1800);assert.ok(Number(await stage.getAttribute('data-power'))<=.45,'returns to calm jet');assert.ok(Math.abs((await stage.boundingBox()).x-origin.x)<2);
   // Every source expression remains selectable and renders, including new happy and spin.
   for(const m of ['idle','wave','work','sleep','smile','laugh','happy','sad','wow','think','jump','spin','dance','love','angry','party','yes','no','ok','error','load','search','read','music','eat','charge','alert']){
-   await page.locator('#boboMoves').selectOption(m);assert.equal(await stage.getAttribute('data-bobo-mode'),m);
+   await page.locator('#boboMoves').selectOption(m);if(m==='work'||m==='load')await page.evaluate(()=>refreshTransfers());assert.equal(await stage.getAttribute('data-bobo-mode'),m);
   }
   await page.locator('#boboMoves').selectOption('laugh');
   await page.waitForTimeout(100);
