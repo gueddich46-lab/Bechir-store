@@ -1,0 +1,87 @@
+name: BECHIR STORE BO-BO 2.1.8 signed review (no publication)
+on:
+  push:
+    branches: [bobo-purple-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    if: github.ref == 'refs/heads/bobo-purple-integration'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Verify original published APK and immutable app catalog
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/old"
+          curl -fL --proto '=https' --retry 3 'https://github.com/gueddich46-lab/Bechir-store/releases/download/store-v2.1.7/BECHIR-STORE-OFFICIAL-2.1.7.apk' -o "$RUNNER_TEMP/old/base.apk"
+          echo "3f8c423c1dc8e88100384a363b1606f148ff7c503530daf60ee61a6d0f647e2a  $RUNNER_TEMP/old/base.apk" | sha256sum -c -
+          python3 store-android/verify_bobo.py "$RUNNER_TEMP/old/base.apk"
+      - name: Test downloader, original robot interaction and new BO-BO
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node store-android/download-wave.test.cjs
+          node store-android/robot-browser.test.cjs
+          node store-android/bobo-browser.test.cjs
+      - name: Install Android SDK
+        run: |
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdk" --licenses >/dev/null || true
+          "$sdk" 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build candidate with permanent key and check verified update identity
+        env:
+          BECHIR_STORE_KEYSTORE_B64: ${{ secrets.BECHIR_STORE_KEYSTORE_B64 }}
+          BECHIR_STORE_KEYSTORE_PASSWORD: ${{ secrets.BECHIR_STORE_KEYSTORE_PASSWORD }}
+          BECHIR_STORE_KEY_ALIAS: ${{ secrets.BECHIR_STORE_KEY_ALIAS }}
+          BECHIR_STORE_KEY_PASSWORD: ${{ secrets.BECHIR_STORE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export BECHIR_STORE_KEYSTORE_PATH="$RUNNER_TEMP/bechir-bobo.jks"
+          trap 'rm -f "$BECHIR_STORE_KEYSTORE_PATH"' EXIT
+          test -n "$BECHIR_STORE_KEYSTORE_B64" && test -n "$BECHIR_STORE_KEYSTORE_PASSWORD" && test -n "$BECHIR_STORE_KEY_ALIAS" && test -n "$BECHIR_STORE_KEY_PASSWORD"
+          printf '%s' "$BECHIR_STORE_KEYSTORE_B64" | base64 -d > "$BECHIR_STORE_KEYSTORE_PATH"
+          unset BECHIR_STORE_KEYSTORE_B64
+          (cd store-android && gradle --no-daemon assembleRelease)
+          apk=store-android/app/build/outputs/apk/release/app-release.apk
+          old="$RUNNER_TEMP/old/base.apk"
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/apksigner" verify --print-certs "$old" > "$RUNNER_TEMP/old-cert.txt"
+          "$bt/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/new-cert.txt"
+          oldsign="$(sed -n 's/^.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/old-cert.txt" | sort -u)"
+          newsign="$(sed -n 's/^.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/new-cert.txt" | sort -u)"
+          test -n "$newsign" && test "$oldsign" = "$newsign"
+          "$bt/aapt" dump badging "$old" > "$RUNNER_TEMP/old-badging.txt"
+          "$bt/aapt" dump badging "$apk" > "$RUNNER_TEMP/new-badging.txt"
+          grep -Fq "package: name='com.bechir.store' versionCode='20' versionName='2.1.7'" "$RUNNER_TEMP/old-badging.txt"
+          grep -Fq "package: name='com.bechir.store' versionCode='21' versionName='2.1.8'" "$RUNNER_TEMP/new-badging.txt"
+          grep -Fxq "application-label:'متجر بشير'" "$RUNNER_TEMP/new-badging.txt"
+          ! grep -q '^application-debuggable' "$RUNNER_TEMP/new-badging.txt"
+          "$bt/aapt" dump permissions "$old" > "$RUNNER_TEMP/old-perms"
+          "$bt/aapt" dump permissions "$apk" > "$RUNNER_TEMP/new-perms"
+          cmp "$RUNNER_TEMP/old-perms" "$RUNNER_TEMP/new-perms"
+          python3 store-android/verify_identity.py "$apk" "$RUNNER_TEMP/new-badging.txt"
+          python3 store-android/verify_bobo.py "$old" "$apk"
+          echo "Verified package, permissions, unchanged B launcher and permanent certificate: $newsign"
+          mkdir -p candidate-output
+          cp "$apk" candidate-output/BECHIR-STORE-2.1.8-BOBO-SIGNED.apk
+          (cd candidate-output && sha256sum BECHIR-STORE-2.1.8-BOBO-SIGNED.apk > SHA256.txt && cat SHA256.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BECHIR-STORE-2.1.8-BOBO-SIGNED
+          path: candidate-output/
+          retention-days: 14
+          if-no-files-found: error

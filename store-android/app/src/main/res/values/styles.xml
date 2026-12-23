@@ -1,7 +1,9 @@
 <resources>
-    <style name="BechirStoreTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="BechirStoreBaseTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/store_startup_background</item>
         <item name="android:statusBarColor">#FFFFFF</item>
         <item name="android:navigationBarColor">#FFFFFF</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
+    <style name="BechirStoreTheme" parent="BechirStoreBaseTheme"/>
 </resources>

@@ -2,6 +2,7 @@ name: Build BECHIR STORE APK
 on:
   workflow_dispatch:
   push:
+    branches-ignore: [bobo-purple-integration]
     paths:
       - 'store-android/**'
       - '.github/workflows/build-bechir-store-apk.yml'

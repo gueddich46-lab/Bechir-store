@@ -1,5 +1,36 @@
 plugins { id 'com.android.application' }
-android { namespace 'com.bechir.store'; compileSdk 35
- defaultConfig { applicationId 'com.bechir.store.test'; minSdk 26; targetSdk 35; versionCode 5; versionName '1.4.0' }
- compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+android {
+    namespace 'com.bechir.store'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.bechir.store'
+        minSdk 26
+        targetSdk 35
+        versionCode 21
+        versionName '2.1.8'
+    }
+    signingConfigs {
+        release {
+            def keyPath = System.getenv('BECHIR_STORE_KEYSTORE_PATH')
+            if (keyPath) {
+                storeFile file(keyPath)
+                storePassword System.getenv('BECHIR_STORE_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('BECHIR_STORE_KEY_ALIAS')
+                keyPassword System.getenv('BECHIR_STORE_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('BECHIR_STORE_KEYSTORE_PATH')) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
 }
+
+
+

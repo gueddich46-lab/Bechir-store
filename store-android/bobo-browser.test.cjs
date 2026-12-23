@@ -1,0 +1,28 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
+const {chromium}=require('playwright');
+(async()=>{
+ const html=fs.readFileSync(path.join(__dirname,'app/src/main/assets/index.html'));
+ const server=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html)});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
+ try {
+ for(const config of [{width:360,height:780},{width:800,height:1100},{width:780,height:360},{width:1100,height:800}]){
+  const page=await browser.newPage({viewport:config,userAgent:'Mozilla/5.0 BECHIR_STORE_ANDROID BECHIR_STORE_STARTUP',reducedMotion:config.width===800?'reduce':'no-preference'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:')?r.continue():r.abort());
+  await page.addInitScript(()=>{window.fixture={state:'idle',bytes:0,total:-1,app:{kind:'available'}};window.calls=[];window.spoken=[];window.BechirVoice={say:t=>spoken.push(t),stop:()=>{}};window.BechirDownloads={snapshot:()=>JSON.stringify({'1':fixture}),start:()=>JSON.stringify({status:fixture={state:'queued',bytes:0,total:100,app:{kind:'available'}}}),install:()=>JSON.stringify({status:fixture}),cancel:()=>JSON.stringify({status:fixture={state:'idle',bytes:0,total:100,app:{kind:'available'}}})}});
+  await page.goto('http://127.0.0.1:'+server.address().port);const intro=page.locator('#splash'),dock=page.locator('#robotDock'),robot=page.locator('#bechirRobot'),stage=page.locator('#boboStage');
+  assert.ok(await intro.isVisible());assert.equal(await intro.locator('.eyeUnit').count(),2);assert.equal(await stage.locator('.eyeUnit').count(),2);assert.equal(await robot.getAttribute('data-revealed'),null);
+  await page.evaluate(()=>window.bechirBeginEntrance());await intro.waitFor({state:'hidden'});await page.waitForFunction(()=>document.querySelector('#bechirRobot').dataset.revealed==='true');
+  assert.equal(await dock.getAttribute('data-bobo'),'true');await page.waitForFunction(()=>getComputedStyle(document.querySelector('#robotDock .logo')).opacity==='0');assert.equal(await stage.getAttribute('data-bobo-mode'),'wave');
+  await page.waitForTimeout(250);const bounds=await robot.boundingBox();assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=config.width+1);
+  assert.deepEqual(await page.evaluate(()=>spoken),[]);await robot.click();await page.locator('#robotBubble').waitFor();assert.equal(await page.locator('#boboMoves option').count(),32);
+  await page.locator('#boboMoves').selectOption('laugh');assert.equal(await stage.getAttribute('data-bobo-mode'),'laugh');assert.equal(await stage.locator('.eyeUnit').count(),2);assert.equal(await stage.locator('.eLaugh.hide').count(),1);
+  await page.locator('#boboVoice').click();assert.equal(await page.locator('#boboVoice').getAttribute('aria-pressed'),'true');assert.ok((await page.evaluate(()=>spoken))[0].includes('بُوبُو'));await page.locator('#boboVoice').click();
+  await page.locator('#robotDismiss').click();await page.locator('#search').fill('BECHIR');await page.waitForTimeout(300);assert.equal(await stage.getAttribute('data-bobo-mode'),'search');
+  const set=async(state,bytes,total,kind='available')=>page.evaluate(args=>{window.fixture={state:args.state,bytes:args.bytes,total:args.total,app:{kind:args.kind}};refreshTransfers()}, {state,bytes,total,kind});
+  await set('running',100,100);assert.equal(await stage.getAttribute('data-bobo-mode'),'work');await set('ready',100,100);assert.equal(await stage.getAttribute('data-bobo-mode'),'party');await set('running',10,100);await set('failed',10,100);assert.equal(await stage.getAttribute('data-bobo-mode'),'sad');
+  assert.deepEqual(errors,[]);await page.close();
+ }
+ console.log('PASS purple BO-BO: native handoff, same header slot, 31 expressions and movements, unified eyes, opt-in Arabic voice, real state transitions, phone/tablet orientation.');
+ }finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,4 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/white"/>
+    <item android:width="108dp" android:height="140dp" android:gravity="center" android:drawable="@drawable/store_intro_robot"/>
+</layer-list>
