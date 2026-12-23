@@ -239,10 +239,8 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view,String url) {
                 if (!STORE.equals(url) || startupReleased || isFinishing() || isDestroyed()) return;
-                // Keep the native cover until the local page can present its first visual frame.
-                view.postVisualStateCallback(1L,new WebView.VisualStateCallback(){
-                    @Override public void onComplete(long requestId){releaseStartup();}
-                });
+                // Wait for actual artwork pixels, not just document load completion.
+                prepareStartup(view);
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view,String url) { return handle(url); }
             @Override public boolean shouldOverrideUrlLoading(WebView view,android.webkit.WebResourceRequest request) {
@@ -257,6 +255,19 @@ public class MainActivity extends Activity {
         // On every launch use the bundled page only; no untrusted restored remote history.
         startupHandler.postDelayed(startupFailsafe,5000);
         web.loadUrl(STORE);
+    }
+    private void prepareStartup(WebView view){
+        if(startupReleased||isFinishing()||isDestroyed()||view!=web)return;
+        view.evaluateJavascript("!!(window.bechirPrepareEntrance&&window.bechirPrepareEntrance())",ready->{
+            if(startupReleased||isFinishing()||isDestroyed()||view!=web)return;
+            if("true".equals(ready)){
+                // The web renderer has drawn BO-BO (or decoded the fallback).
+                // Wait until that frame is composited before removing the native cover.
+                view.postVisualStateCallback(1L,new WebView.VisualStateCallback(){
+                    @Override public void onComplete(long requestId){releaseStartup();}
+                });
+            }else startupHandler.postDelayed(()->prepareStartup(view),50);
+        });
     }
     private void releaseStartup(){
         if(startupReleased || isFinishing() || isDestroyed())return;
