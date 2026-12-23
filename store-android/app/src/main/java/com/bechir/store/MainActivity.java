@@ -97,17 +97,32 @@ public class MainActivity extends Activity {
         startupRoot = new FrameLayout(this);
         startupRoot.setBackgroundColor(Color.WHITE);
         startupCover = new FrameLayout(this);
-        startupCover.setBackgroundColor(Color.WHITE);
+        android.graphics.drawable.GradientDrawable boboHalo=new android.graphics.drawable.GradientDrawable();
+        boboHalo.setColors(new int[]{Color.parseColor("#F0EAFF"),Color.WHITE});
+        boboHalo.setGradientType(android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT);
+        boboHalo.setGradientCenter(.5f,.48f);
+        boboHalo.setGradientRadius(260f*getResources().getDisplayMetrics().density);
+        startupCover.setBackground(boboHalo);
         startupCover.setClickable(true);
         ImageView startupRobot = new ImageView(this);
         startupRobot.setImageResource(R.drawable.store_intro_robot);
         startupRobot.setScaleType(ImageView.ScaleType.FIT_CENTER);
         startupRobot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         float density = getResources().getDisplayMetrics().density;
-        FrameLayout.LayoutParams robotParams = new FrameLayout.LayoutParams(
-                Math.round(140*density), Math.round(140*density*262/224), Gravity.CENTER);
-        startupCover.addView(startupRobot, robotParams);
+        android.widget.LinearLayout introScene=new android.widget.LinearLayout(this);
+        introScene.setOrientation(android.widget.LinearLayout.VERTICAL);
+        introScene.setGravity(Gravity.CENTER);
+        startupCover.addView(introScene,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
+        android.widget.LinearLayout.LayoutParams robotParams = new android.widget.LinearLayout.LayoutParams(
+                Math.round(140*density), Math.round(140*density*262/224));
+        introScene.addView(startupRobot,robotParams);
+        android.widget.TextView introName=new android.widget.TextView(this);
+        introName.setText("BO-BO");introName.setTextColor(Color.parseColor("#6652BA"));introName.setGravity(Gravity.CENTER);
+        introName.setTextSize(16);introName.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);introName.setLetterSpacing(.14f);
+        android.widget.LinearLayout.LayoutParams captionParams=new android.widget.LinearLayout.LayoutParams(-2,-2);captionParams.topMargin=Math.round(6*density);
+        introScene.addView(introName,captionParams);
         startupCover.addOnLayoutChangeListener((view,l,t,r,b,ol,ot,or,ob) -> {
+            boboHalo.setGradientRadius(Math.max(1,Math.min(r-l,b-t)*.62f));
             int width = Math.round(Math.min(Math.min(196*density, Math.max(140*density,(r-l)*.43f)),(b-t)*.46f));
             if(width<=0 || robotParams.width==width) return;
             robotParams.width=width; robotParams.height=Math.round(width*262f/224f);

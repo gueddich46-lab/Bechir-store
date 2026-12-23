@@ -10,3 +10,7 @@ The requested branch initially pointed at the old main tree (`8fcb60e97dde8224c0
 ## 2.1.9 — larger BO-BO only
 
 Starting from signed 2.1.8 review commit `3f07711d04ef752133476bb0bc17523c73077177`, enlarged the responsive header/floating mascot from 54×58 to 64×75 on narrow phones, 72×84 on typical phones, and 88×103 on tablets. The vector renderer, eye paths, colors, movements, transfer logic, voice, launcher B, catalog and package remain unchanged. The native startup artwork is rendered losslessly at 672×786 from the same approved SVG, with a larger but viewport-limited intro. Tests check the header does not cover search at narrow, standard, landscape and tablet dimensions. Signed candidate code 22 only; no publication.
+
+## 2.1.10 — BO-BO name and refined entrance
+
+Parent 2.1.9 `110ba275e99625d614aab4c1e1abb5bfcf37c0da`. Add a restrained centered purple BO-BO label below the header mascot, visible only in its home slot; keep exact responsive mascot dimensions and SVG/vector art. Intro: centered character and name, subtle purple radial halo following light/dark web theme, matching native white startup cover, smoother one-hop animation with same startup timing and reduced-motion handling. No B on entrance, no extra screen or delay. No other feature change. CI covers name and spatial alignment, prior download/robot tests, signer and package. Version code 23, no publication.
