@@ -30,7 +30,17 @@ const {chromium}=require('playwright');
    await page.locator('#robotDismiss').click();assert.equal(await stage.getAttribute('data-flight'),'');await robot.click();await page.locator('#robotBubble').waitFor();
   }
   await page.locator('#boboVoice').click();assert.equal(await page.locator('#boboVoice').getAttribute('aria-pressed'),'true');assert.ok((await page.evaluate(()=>spoken))[0].includes('بُوبُو'));await page.locator('#boboVoice').click();
-  await page.locator('#robotDismiss').click();await page.locator('#search').fill('BECHIR');await page.waitForTimeout(300);assert.equal(await stage.getAttribute('data-bobo-mode'),'search');
+  await page.locator('#robotDismiss').click();
+  if(config.width===360){
+   const a=page.locator('.app-open').first();await a.scrollIntoViewIfNeeded();const before=await robot.boundingBox();
+   await a.click();await page.locator('#bechirRobot[data-nav-flight=true]').waitFor({state:'attached'});
+   await page.waitForTimeout(130);const mid=await robot.boundingBox();assert.ok(Math.hypot(mid.x-before.x,mid.y-before.y)>8,'real store navigation moves the robot');
+   assert.equal(await robot.evaluate(e=>getComputedStyle(e).pointerEvents),'none','moving character does not intercept store taps');
+   await page.locator('#robotBubble').waitFor({state:'visible'});assert.equal(await robot.getAttribute('data-nav-flight'),null,'guide opens only after arrival');
+   await page.locator('#robotReturn').click();await page.locator('#homeHeader').waitFor();await page.waitForTimeout(1000);
+   assert.equal(await robot.getAttribute('data-nav-flight'),null);
+  }
+  await page.locator('#search').fill('BECHIR');await page.waitForTimeout(300);assert.equal(await stage.getAttribute('data-bobo-mode'),'search');
   const set=async(state,bytes,total,kind='available')=>page.evaluate(args=>{window.fixture={state:args.state,bytes:args.bytes,total:args.total,app:{kind:args.kind}};refreshTransfers()}, {state,bytes,total,kind});
   await set('running',100,100);assert.equal(await stage.getAttribute('data-bobo-mode'),'work');await set('ready',100,100);assert.equal(await stage.getAttribute('data-bobo-mode'),'party');await set('running',10,100);await set('failed',10,100);assert.equal(await stage.getAttribute('data-bobo-mode'),'sad');
   assert.deepEqual(errors,[]);await page.close();
