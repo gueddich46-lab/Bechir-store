@@ -1,0 +1,40 @@
+name: Publish owner-approved BECHIR STORE 2.1.21
+on:
+  push:
+    branches: [bobo-purple-integration]
+    paths: ['.github/workflows/publish-store-2.1.21.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/bobo-purple-integration'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify exact approved and tested artifact
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17719965347" > artifact.json
+          jq -e '.id == 17719965347 and .name == "BECHIR-STORE-2.1.21-BOBO-SIGNED" and .expired == false and .workflow_run.id == 51466372131 and .workflow_run.head_sha == "793d40b717c875ef310391592e2cbb9534f8a0b4" and .digest == "sha256:df9a332d351b3e2dc04373808a4124a7ca6ea410ad2c14d9fa0ef1a614b500e1"' artifact.json
+          gh run download 51466372131 -R "$GITHUB_REPOSITORY" -n BECHIR-STORE-2.1.21-BOBO-SIGNED -D review
+          (cd review && sha256sum -c SHA256.txt)
+          echo "bbc4383888b95d818bc78bd60791fbb69cf9693eced8c93ca8f2111cd0dd27d1  review/BECHIR-STORE-2.1.21-BOBO-SIGNED.apk" | sha256sum -c -
+          test "$(stat -c %s review/BECHIR-STORE-2.1.21-BOBO-SIGNED.apk)" = 1581636
+          mkdir dist
+          cp review/BECHIR-STORE-2.1.21-BOBO-SIGNED.apk dist/BECHIR-STORE-OFFICIAL-2.1.21.apk
+          cmp review/BECHIR-STORE-2.1.21-BOBO-SIGNED.apk dist/BECHIR-STORE-OFFICIAL-2.1.21.apk
+          (cd dist && sha256sum BECHIR-STORE-OFFICIAL-2.1.21.apk > SHA256.txt)
+      - name: Publish exact signed APK and retain prior releases
+        run: |
+          set -euo pipefail
+          if gh release view store-v2.1.21 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite"
+            exit 1
+          fi
+          gh release create store-v2.1.21 dist/BECHIR-STORE-OFFICIAL-2.1.21.apk dist/SHA256.txt -R "$GITHUB_REPOSITORY" --target 793d40b717c875ef310391592e2cbb9534f8a0b4 --title "BECHIR STORE 2.1.21 — Official" --notes "Owner-approved and phone-tested exact signed APK. New flying BO-BO, 34 expressions and movement choices, realistic guided flight, continuous entrance in light and dark themes, larger character, and optional offline AM6 Arabic voice. Existing internal Zigzag downloads, B launcher, catalog, installation and update identity preserved. Same permanent signing certificate and com.bechir.store package. Previous releases retained. No rebuild or merge." --latest
+          gh release download store-v2.1.21 -R "$GITHUB_REPOSITORY" -D verify
+          (cd verify && sha256sum -c SHA256.txt)
+          cmp dist/BECHIR-STORE-OFFICIAL-2.1.21.apk verify/BECHIR-STORE-OFFICIAL-2.1.21.apk
+          echo "Published exact approved APK; public release download matches byte-for-byte."
