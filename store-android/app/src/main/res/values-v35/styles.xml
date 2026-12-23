@@ -1,8 +1,8 @@
 <resources>
-    <style name="BechirStoreTheme" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#FFFFFF</item>
-        <item name="android:navigationBarColor">#FFFFFF</item>
-        <item name="android:windowLightStatusBar">true</item>
+    <style name="BechirStoreTheme" parent="BechirStoreBaseTheme">
+        <item name="android:windowSplashScreenBackground">@color/store_startup_surface</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/store_system_intro</item>
+        <item name="android:windowDisablePreview">false</item>
         <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
     </style>
 </resources>

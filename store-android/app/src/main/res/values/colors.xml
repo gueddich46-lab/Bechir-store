@@ -1,0 +1,4 @@
+<resources>
+    <color name="store_startup_surface">#FFFFFF</color>
+    <bool name="store_light_bars">true</bool>
+</resources>

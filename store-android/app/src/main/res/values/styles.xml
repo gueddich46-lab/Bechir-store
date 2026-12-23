@@ -1,9 +1,11 @@
 <resources>
     <style name="BechirStoreBaseTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@drawable/store_startup_background</item>
-        <item name="android:statusBarColor">#FFFFFF</item>
-        <item name="android:navigationBarColor">#FFFFFF</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/store_startup_surface</item>
+        <item name="android:navigationBarColor">@color/store_startup_surface</item>
+        <item name="android:windowLightStatusBar">@bool/store_light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/store_light_bars</item>
+        <item name="android:windowDisablePreview">true</item>
     </style>
     <style name="BechirStoreTheme" parent="BechirStoreBaseTheme"/>
 </resources>

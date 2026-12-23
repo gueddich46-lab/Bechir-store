@@ -119,6 +119,47 @@ public class MainActivity extends Activity {
             runOnUiThread(()->{if(request==boboVoiceSequence.get())stopBoboVoice();});
         }
     }
+    // Store theme is mirrored out of WebView storage so the native launch frame,
+    // Android starting window and system bars can paint the saved colors immediately.
+    private static final int STORE_LIGHT=Color.WHITE;
+    private static final int STORE_DARK=0xff101526;
+    private volatile boolean startupDark;
+    private android.graphics.drawable.GradientDrawable startupHalo;
+    private SharedPreferences themePrefs(){return getSharedPreferences("bechir_appearance",MODE_PRIVATE);}
+    private boolean systemDark(){return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES;}
+    private int surface(boolean dark){return dark?STORE_DARK:STORE_LIGHT;}
+    private void applyStoreTheme(boolean dark){
+        startupDark=dark;
+        int color=surface(dark);
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(color));
+        getWindow().setStatusBarColor(color);getWindow().setNavigationBarColor(color);
+        int lightFlags=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        View decor=getWindow().getDecorView();
+        decor.setSystemUiVisibility(dark?decor.getSystemUiVisibility()&~lightFlags:decor.getSystemUiVisibility()|lightFlags);
+        if(Build.VERSION.SDK_INT>=29){getWindow().setStatusBarContrastEnforced(false);getWindow().setNavigationBarContrastEnforced(false);}
+        if(startupRoot!=null)startupRoot.setBackgroundColor(color);
+        if(startupHalo!=null)startupHalo.setColors(dark?new int[]{0xff3b285c,0xff201d36,STORE_DARK}:new int[]{0xfff0eaff,0xfff9f6ff,STORE_LIGHT});
+        if(web!=null)web.setBackgroundColor(color);
+    }
+    public final class StoreThemeBridge {
+        @JavascriptInterface public String getTheme(){return themePrefs().getString("theme","");}
+        @JavascriptInterface public String getStartupTheme(){return startupDark?"dark":"light";}
+        @JavascriptInterface public void setTheme(String theme){
+            if(!"dark".equals(theme)&&!"light".equals(theme))return;
+            SharedPreferences prefs=themePrefs();String previous=prefs.getString("theme","");
+            if(!theme.equals(previous))prefs.edit().putString("theme",theme).apply();
+            runOnUiThread(()->{
+                if(isFinishing()||isDestroyed()||!theme.equals(themePrefs().getString("theme","")))return;
+                boolean dark="dark".equals(theme);applyStoreTheme(dark);
+                // Android 12+ retains per-app night mode for the next process launch,
+                // including the OS splash screen before this Activity is created.
+                if(!theme.equals(previous)&&Build.VERSION.SDK_INT>=31){
+                    android.app.UiModeManager manager=getSystemService(android.app.UiModeManager.class);
+                    if(manager!=null)manager.setApplicationNightMode(dark?android.app.UiModeManager.MODE_NIGHT_YES:android.app.UiModeManager.MODE_NIGHT_NO);
+                }
+            });
+        }
+    }
     private FrameLayout startupRoot;
     private FrameLayout startupCover;
     private boolean startupReleased;
@@ -127,14 +168,16 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.WHITE);
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        String savedTheme=themePrefs().getString("theme","");
+        startupDark="dark".equals(savedTheme)||savedTheme.isEmpty()&&systemDark();
+        applyStoreTheme(startupDark);
         // Render the approved artwork natively while the local WebView initializes.
         startupRoot = new FrameLayout(this);
-        startupRoot.setBackgroundColor(Color.WHITE);
+        startupRoot.setBackgroundColor(surface(startupDark));
         startupCover = new FrameLayout(this);
         android.graphics.drawable.GradientDrawable boboHalo=new android.graphics.drawable.GradientDrawable();
-        boboHalo.setColors(new int[]{Color.parseColor("#F0EAFF"),Color.WHITE});
+        startupHalo=boboHalo;
+        boboHalo.setColors(startupDark?new int[]{0xff3b285c,0xff201d36,STORE_DARK}:new int[]{0xfff0eaff,0xfff9f6ff,STORE_LIGHT});
         boboHalo.setGradientType(android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT);
         boboHalo.setGradientCenter(.5f,.48f);
         boboHalo.setGradientRadius(260f*getResources().getDisplayMetrics().density);
@@ -162,6 +205,7 @@ public class MainActivity extends Activity {
         startupRoot.addView(startupCover, new FrameLayout.LayoutParams(-1,-1));
         setContentView(startupRoot);
         web = new WebView(this);
+        web.setBackgroundColor(surface(startupDark));
         if (Build.VERSION.SDK_INT >= 30) {
             startupRoot.setFitsSystemWindows(false);
             startupRoot.setOnApplyWindowInsetsListener((view, insets) -> {
@@ -190,6 +234,7 @@ public class MainActivity extends Activity {
         transfers = new Transfers();
         web.addJavascriptInterface(transfers,"BechirDownloads");
         web.addJavascriptInterface(new BoboVoice(),"BechirVoice");
+        web.addJavascriptInterface(new StoreThemeBridge(),"BechirTheme");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view,String url) {
@@ -217,7 +262,7 @@ public class MainActivity extends Activity {
         if(startupReleased || isFinishing() || isDestroyed())return;
         startupReleased=true;
         startupHandler.removeCallbacks(startupFailsafe);
-        if(startupCover!=null){startupRoot.removeView(startupCover);startupCover=null;}
+        if(startupCover!=null){startupRoot.removeView(startupCover);startupCover=null;startupHalo=null;}
         // One handoff only: start the existing blink and hop after the cover is removed.
         if(web!=null)web.evaluateJavascript("if(window.bechirBeginEntrance)window.bechirBeginEntrance();",null);
     }
