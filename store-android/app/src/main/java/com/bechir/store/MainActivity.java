@@ -116,11 +116,6 @@ public class MainActivity extends Activity {
         android.widget.LinearLayout.LayoutParams robotParams = new android.widget.LinearLayout.LayoutParams(
                 Math.round(140*density), Math.round(140*density*262/224));
         introScene.addView(startupRobot,robotParams);
-        android.widget.TextView introName=new android.widget.TextView(this);
-        introName.setText("BO-BO");introName.setTextColor(Color.parseColor("#6652BA"));introName.setGravity(Gravity.CENTER);
-        introName.setTextSize(16);introName.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);introName.setLetterSpacing(.14f);
-        android.widget.LinearLayout.LayoutParams captionParams=new android.widget.LinearLayout.LayoutParams(-2,-2);captionParams.topMargin=Math.round(6*density);
-        introScene.addView(introName,captionParams);
         startupCover.addOnLayoutChangeListener((view,l,t,r,b,ol,ot,or,ob) -> {
             boboHalo.setGradientRadius(Math.max(1,Math.min(r-l,b-t)*.62f));
             int width = Math.round(Math.min(Math.min(196*density, Math.max(140*density,(r-l)*.43f)),(b-t)*.46f));
