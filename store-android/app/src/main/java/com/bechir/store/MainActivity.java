@@ -48,13 +48,37 @@ public class MainActivity extends Activity {
     private WebView web;
     private Transfers transfers;
     private android.media.MediaPlayer boboPlayer;
+    private android.media.AudioFocusRequest boboFocus;
+    private final java.util.concurrent.atomic.AtomicLong boboVoiceSequence=new java.util.concurrent.atomic.AtomicLong();
     private boolean boboForeground;
+    private final android.media.AudioAttributes boboAudioAttributes=new android.media.AudioAttributes.Builder()
+        .setUsage(android.media.AudioAttributes.USAGE_ASSISTANT)
+        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build();
     private void stopBoboVoice(){
         android.media.MediaPlayer old=boboPlayer;boboPlayer=null;
+        android.media.AudioFocusRequest focus=boboFocus;boboFocus=null;
         if(old!=null){try{old.release();}catch(RuntimeException ignored){}}
+        if(focus!=null){
+            try{android.media.AudioManager manager=getSystemService(android.media.AudioManager.class);
+                if(manager!=null)manager.abandonAudioFocusRequest(focus);
+            }catch(RuntimeException ignored){}
+        }
     }
-    private void playAm6Clip(String text){
-        if(!boboForeground||isFinishing()||isDestroyed())return;
+    private boolean acquireBoboFocus(android.media.MediaPlayer player){
+        android.media.AudioManager manager=getSystemService(android.media.AudioManager.class);
+        if(manager==null)return false;
+        android.media.AudioFocusRequest focus=new android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            .setAudioAttributes(boboAudioAttributes)
+            .setWillPauseWhenDucked(true)
+            .setAcceptsDelayedFocusGain(false)
+            .setOnAudioFocusChangeListener(change->{
+                if(boboPlayer==player&&change<0)stopBoboVoice();
+            },startupHandler).build();
+        boboFocus=focus;
+        return manager.requestAudioFocus(focus)==android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+    }
+    private void playAm6Clip(String text,long request){
+        if(request!=boboVoiceSequence.get()||!boboForeground||isFinishing()||isDestroyed())return;
         stopBoboVoice();
         // Only generated AM6 clips. Unknown future descriptions get a generic
         // same-voice prompt while the complete text stays on screen.
@@ -64,31 +88,36 @@ public class MainActivity extends Activity {
             try{opened=getAssets().openFd("am6/fallback.ogg");}
             catch(java.io.IOException unavailable){toast("صوت AM6 غير متاح");return;}
         }
-        android.media.MediaPlayer p=new android.media.MediaPlayer();boboPlayer=p;
         try(android.content.res.AssetFileDescriptor clip=opened){
-            p.setAudioAttributes(new android.media.AudioAttributes.Builder()
-                .setUsage(android.media.AudioAttributes.USAGE_ASSISTANT)
-                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            android.media.MediaPlayer p=new android.media.MediaPlayer();boboPlayer=p;
+            p.setAudioAttributes(boboAudioAttributes);
             p.setDataSource(clip.getFileDescriptor(),clip.getStartOffset(),clip.getLength());
             p.setOnPreparedListener(player->{
                 if(boboPlayer!=player)return;
-                if(!boboForeground||isFinishing()||isDestroyed()){stopBoboVoice();return;}
-                try{player.start();}catch(RuntimeException failure){stopBoboVoice();}
+                if(request!=boboVoiceSequence.get()||!boboForeground||isFinishing()||isDestroyed()){stopBoboVoice();return;}
+                try{
+                    if(!acquireBoboFocus(player)){stopBoboVoice();return;}
+                    if(boboPlayer==player)player.start();
+                }catch(RuntimeException failure){stopBoboVoice();}
             });
             p.setOnCompletionListener(player->{if(boboPlayer==player)stopBoboVoice();});
             p.setOnErrorListener((player,what,extra)->{if(boboPlayer==player){stopBoboVoice();if(boboForeground)toast("تعذر تشغيل صوت AM6");}return true;});
             p.prepareAsync();
         }catch(java.io.IOException|RuntimeException failure){
-            if(boboPlayer==p)stopBoboVoice();
+            stopBoboVoice();
             if(boboForeground)toast("تعذر تشغيل صوت AM6");
         }
     }
     public final class BoboVoice {
         @JavascriptInterface public void say(String text){
             if(text==null||text.length()>300||text.trim().isEmpty())return;
-            runOnUiThread(()->playAm6Clip(text));
+            long request=boboVoiceSequence.incrementAndGet();
+            runOnUiThread(()->playAm6Clip(text,request));
         }
-        @JavascriptInterface public void stop(){runOnUiThread(()->stopBoboVoice());}
+        @JavascriptInterface public void stop(){
+            long request=boboVoiceSequence.incrementAndGet();
+            runOnUiThread(()->{if(request==boboVoiceSequence.get())stopBoboVoice();});
+        }
     }
     private FrameLayout startupRoot;
     private FrameLayout startupCover;
@@ -497,9 +526,9 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onResume(){super.onResume();boboForeground=true;if(web!=null)web.evaluateJavascript("if(window.boboNativeVisibility)window.boboNativeVisibility(true)",null);if(transfers!=null)transfers.invalidateApps();}
-    @Override protected void onPause(){boboForeground=false;stopBoboVoice();if(web!=null)web.evaluateJavascript("if(window.boboNativeVisibility)window.boboNativeVisibility(false)",null);super.onPause();}
+    @Override protected void onPause(){boboForeground=false;boboVoiceSequence.incrementAndGet();stopBoboVoice();if(web!=null)web.evaluateJavascript("if(window.boboNativeVisibility)window.boboNativeVisibility(false)",null);super.onPause();}
     @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
-    @Override protected void onDestroy(){startupReleased=true;startupHandler.removeCallbacks(startupFailsafe);stopBoboVoice();if(web!=null){web.removeJavascriptInterface("BechirVoice");web.removeJavascriptInterface("BechirDownloads");web.destroy();}super.onDestroy();}
+    @Override protected void onDestroy(){startupReleased=true;startupHandler.removeCallbacks(startupFailsafe);boboVoiceSequence.incrementAndGet();stopBoboVoice();if(web!=null){web.removeJavascriptInterface("BechirVoice");web.removeJavascriptInterface("BechirDownloads");web.destroy();}super.onDestroy();}
 }
 
 

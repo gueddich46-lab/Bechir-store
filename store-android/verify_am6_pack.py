@@ -29,8 +29,8 @@ for notice in extra-{'manifest.json'}:assert 'Apache' in (pack/notice).read_text
 main=(root/'app/src/main/java/com/bechir/store/MainActivity.java').read_text()
 assert 'TextToSpeech' not in main
 for marker in ('getAssets().openFd(BoboAm6Key.forText(text))','getAssets().openFd("am6/fallback.ogg")','player.start()',
-    'stopBoboVoice();if(web!=null)web.evaluateJavascript("if(window.boboNativeVisibility)window.boboNativeVisibility(false)"',
-    'startupHandler.removeCallbacks(startupFailsafe);stopBoboVoice();'):
+    'boboVoiceSequence.incrementAndGet();stopBoboVoice();if(web!=null)web.evaluateJavascript("if(window.boboNativeVisibility)window.boboNativeVisibility(false)"',
+    'startupHandler.removeCallbacks(startupFailsafe);boboVoiceSequence.incrementAndGet();stopBoboVoice();','requestAudioFocus(focus)','abandonAudioFocusRequest(focus)','change<0)stopBoboVoice()'):
     assert marker in main,marker
 if len(sys.argv)>1:
     prior=Path(sys.argv[1]);new=Path(sys.argv[2])
@@ -39,10 +39,11 @@ if len(sys.argv)>1:
         inherited={p for p in a.namelist() if p.startswith('assets/') and not p.endswith('/')}
         new_assets={p for p in b.namelist() if p.startswith('assets/') and not p.endswith('/')}
         assert new_assets==inherited|{'assets/am6/'+p for p in expected|extra}
-        for p in inherited:assert a.read(p)==b.read(p),p
+        for p in inherited-{'assets/index.html'}:assert a.read(p)==b.read(p),p
+        assert b.read('assets/index.html')==(assets/'index.html').read_bytes()
         for p in expected|extra:assert b.read('assets/am6/'+p)==(pack/p).read_bytes(),p
         for p in expected:assert b.getinfo('assets/am6/'+p).compress_type==zipfile.ZIP_STORED,p
         assert not any(p.endswith('.onnx') or 'onnxruntime' in p.lower() or 'chaquopy' in p.lower() for p in b.namelist())
         assert new.stat().st_size-prior.stat().st_size<1200000
-        print('PASS exact prior HTML/catalog/robot assets preserved, all AM6 clips bundled, no heavy runtime')
+        print('PASS prior catalog/robot assets preserved; current tested HTML and exact AM6 pack bundled, no heavy runtime')
 print('PASS AM6 44 hashed clips, all descriptions/tour/event utterances, size and licenses, local-only native bridge')

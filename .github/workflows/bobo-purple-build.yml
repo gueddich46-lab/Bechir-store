@@ -1,4 +1,4 @@
-name: BECHIR STORE BO-BO 2.1.15 signed review (no publication)
+name: BECHIR STORE BO-BO 2.1.16 signed review (no publication)
 on:
   push:
     branches: [bobo-purple-integration]
@@ -38,27 +38,18 @@ jobs:
           node store-android/download-wave.test.cjs
           node store-android/robot-browser.test.cjs
           node store-android/bobo-browser.test.cjs
+          node store-android/voice-browser.test.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Prepare exact Abqari AM6 clips and verify compressed speech
-        env:
-          AM6_SAMPLE_DIR: ${{ runner.temp }}/am6-preview
+      - name: Restore exact reviewed AM6 clips and verify audio
         run: |
           set -euo pipefail
-          python -m pip install 'numpy<2' onnxruntime==1.22.0 huggingface_hub==0.34.4 tqdm
-          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
-          python store-android/scripts/prepare_am6_store.py
+          python store-android/scripts/restore_am6_store.py
           python store-android/verify_am6_pack.py
           mkdir -p "$RUNNER_TEMP/am6-test"
           javac -d "$RUNNER_TEMP/am6-test" store-android/app/src/main/java/com/bechir/store/BoboAm6Key.java store-android/tests/BoboAm6KeyTest.java
           java -cp "$RUNNER_TEMP/am6-test" com.bechir.store.BoboAm6KeyTest
-      - uses: actions/upload-artifact@v4
-        with:
-          name: BECHIR-STORE-AM6-VOICE-PREVIEW
-          path: ${{ runner.temp }}/am6-preview/
-          retention-days: 14
-          if-no-files-found: error
       - name: Install Android SDK
         run: |
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -97,7 +88,7 @@ jobs:
           "$bt/aapt" dump badging "$old" > "$RUNNER_TEMP/old-badging.txt"
           "$bt/aapt" dump badging "$apk" > "$RUNNER_TEMP/new-badging.txt"
           grep -Fq "package: name='com.bechir.store' versionCode='20' versionName='2.1.7'" "$RUNNER_TEMP/old-badging.txt"
-          grep -Fq "package: name='com.bechir.store' versionCode='28' versionName='2.1.15'" "$RUNNER_TEMP/new-badging.txt"
+          grep -Fq "package: name='com.bechir.store' versionCode='29' versionName='2.1.16'" "$RUNNER_TEMP/new-badging.txt"
           grep -Fxq "application-label:'متجر بشير'" "$RUNNER_TEMP/new-badging.txt"
           ! grep -q '^application-debuggable' "$RUNNER_TEMP/new-badging.txt"
           "$bt/aapt" dump permissions "$old" > "$RUNNER_TEMP/old-perms"
@@ -108,11 +99,11 @@ jobs:
           python3 store-android/verify_am6_pack.py "$RUNNER_TEMP/old/current.apk" "$apk"
           echo "Verified package, permissions, unchanged B launcher and permanent certificate: $newsign"
           mkdir -p candidate-output
-          cp "$apk" candidate-output/BECHIR-STORE-2.1.15-BOBO-SIGNED.apk
-          (cd candidate-output && sha256sum BECHIR-STORE-2.1.15-BOBO-SIGNED.apk > SHA256.txt && cat SHA256.txt)
+          cp "$apk" candidate-output/BECHIR-STORE-2.1.16-BOBO-SIGNED.apk
+          (cd candidate-output && sha256sum BECHIR-STORE-2.1.16-BOBO-SIGNED.apk > SHA256.txt && cat SHA256.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: BECHIR-STORE-2.1.15-BOBO-SIGNED
+          name: BECHIR-STORE-2.1.16-BOBO-SIGNED
           path: candidate-output/
           retention-days: 14
           if-no-files-found: error
